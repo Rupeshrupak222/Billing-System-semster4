@@ -1,17 +1,11 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  TrendingUp,
-  Users,
-  Package,
-  FileText,
-  IndianRupee,
-  AlertTriangle,
-  ArrowUpRight,
-  ArrowDownRight,
-  UserCheck,
-  ShieldCheck,
+  TrendingUp, Users, Package, FileText,
+  IndianRupee, AlertTriangle, ArrowUpRight,
+  ArrowDownRight, UserCheck, BarChart3, Plus, CalendarDays,
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import RevenueChart from './components/RevenueChart';
 import TopCustomers from './components/TopCustomers';
@@ -19,139 +13,108 @@ import RecentTransactions from './components/RecentTransactions';
 import { useAuth } from '@/context/AuthContext';
 
 const stats = [
-  {
-    title: "Today's Sales",
-    value: 45200,
-    change: '+12.5%',
-    trend: 'up',
-    icon: IndianRupee,
-    color: 'bg-green-500',
-  },
-  {
-    title: 'Monthly Sales',
-    value: 1250000,
-    change: '+8.2%',
-    trend: 'up',
-    icon: TrendingUp,
-    color: 'bg-adyapan',
-  },
-  {
-    title: 'Outstanding',
-    value: 340000,
-    change: '-3.1%',
-    trend: 'down',
-    icon: AlertTriangle,
-    color: 'bg-orange-500',
-  },
-  {
-    title: 'Total Customers',
-    value: 1245,
-    change: '+5.4%',
-    trend: 'up',
-    icon: Users,
-    color: 'bg-purple-500',
-  },
-  {
-    title: 'Products',
-    value: 856,
-    change: '+2.1%',
-    trend: 'up',
-    icon: Package,
-    color: 'bg-cyan-500',
-  },
-  {
-    title: 'Invoices',
-    value: 3420,
-    change: '+15.3%',
-    trend: 'up',
-    icon: FileText,
-    color: 'bg-pink-500',
-  },
-  {
-    title: 'Active Staff',
-    value: 12,
-    change: '+1',
-    trend: 'up',
-    icon: UserCheck,
-    color: 'bg-indigo-500',
-  },
-  {
-    title: 'Total Expenses',
-    value: 285000,
-    change: '-5.2%',
-    trend: 'down',
-    icon: AlertTriangle,
-    color: 'bg-red-500',
-  },
+  { title: 'Total Sales',    value: 0,      change: '+0%',   trend: 'up',   icon: IndianRupee,   gradient: 'linear-gradient(135deg,#7c3aed,#a78bfa)' },
+  { title: 'Monthly Revenue',value: 1250000,change: '+8.2%', trend: 'up',   icon: TrendingUp,    gradient: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
+  { title: 'Outstanding',    value: 340000, change: '-3.1%', trend: 'down', icon: AlertTriangle,  gradient: 'linear-gradient(135deg,#f59e0b,#d97706)' },
+  { title: 'Customers',      value: 1245,   change: '+5.4%', trend: 'up',   icon: Users,         gradient: 'linear-gradient(135deg,#8b5cf6,#7c3aed)' },
+  { title: 'Products',       value: 856,    change: '+2.1%', trend: 'up',   icon: Package,       gradient: 'linear-gradient(135deg,#06b6d4,#0891b2)' },
+  { title: 'Invoices',       value: 3420,   change: '+15.3%',trend: 'up',   icon: FileText,      gradient: 'linear-gradient(135deg,#ec4899,#db2777)' },
+  { title: 'Active Staff',   value: 12,     change: '+1',    trend: 'up',   icon: UserCheck,     gradient: 'linear-gradient(135deg,#10b981,#059669)' },
+  { title: 'Expenses',       value: 285000, change: '-5.2%', trend: 'down', icon: BarChart3,     gradient: 'linear-gradient(135deg,#ef4444,#dc2626)' },
 ];
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
-};
+const tabs = ['Your Orders', 'Analytics', 'Reports'];
+const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } };
+const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState('Your Orders');
+  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-white">
-          <ShieldCheck size={20} />
+    <div className="space-y-5">
+
+      {/* ── Top row: title + date + Quick Billing card ── */}
+      <div className="flex flex-col lg:flex-row lg:items-start gap-5">
+
+        {/* Left column */}
+        <div className="flex-1 space-y-4">
+
+          {/* Page header */}
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+            <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[13px] text-gray-600 shadow-sm">
+              <CalendarDays size={14} className="text-violet-500" />
+              {today}
+            </div>
+          </div>
+
+          {/* Stat cards */}
+          <motion.div variants={container} initial="hidden" animate="show"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {stats.slice(0, 4).map((s) => (
+              <motion.div key={s.title} variants={item}>
+                <Card className="border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: s.gradient }}>
+                      <s.icon size={16} />
+                    </div>
+                    <p className="text-lg font-bold text-gray-900">
+                      {(s.title.includes('Sales') || s.title.includes('Revenue') || s.title.includes('Outstanding') || s.title.includes('Expenses'))
+                        ? formatCurrency(s.value) : s.value.toLocaleString()}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-gray-400">{s.title}</p>
+                    <div className="mt-1 flex items-center gap-0.5">
+                      {s.trend === 'up'
+                        ? <ArrowUpRight className="h-3 w-3 text-green-500" />
+                        : <ArrowDownRight className="h-3 w-3 text-red-400" />}
+                      <span className={`text-[11px] font-semibold ${s.trend === 'up' ? 'text-green-500' : 'text-red-400'}`}>{s.change}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Admin Dashboard</h1>
-          <p className="text-muted-foreground">
-            Welcome, {user?.name}! Full business overview & management.
+
+        {/* Quick Billing card — right */}
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
+          className="w-full lg:w-64 rounded-2xl p-6 text-white flex-shrink-0"
+          style={{ background: 'linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%)' }}>
+          <div className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden opacity-10"
+            style={{ background: 'radial-gradient(circle at 80% 20%, white, transparent 60%)' }} />
+          <p className="text-base font-bold">Quick Billing</p>
+          <p className="mt-2 text-[13px] leading-5 text-violet-200">
+            Add products instantly, apply offers or taxes, and finalize payments in seconds with UPI, card, or cash.
           </p>
-        </div>
+          <button className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-[13px] font-bold text-violet-700 hover:bg-violet-50 transition">
+            <Plus size={15} />
+            Create New Bill
+          </button>
+        </motion.div>
       </div>
 
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
-      >
-        {stats.map((stat) => (
-          <motion.div key={stat.title} variants={item}>
-            <Card className="hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                    <p className="text-2xl font-bold mt-1">
-                      {typeof stat.value === 'number' &&
-                      (stat.title.includes('Sales') || stat.title.includes('Outstanding') || stat.title.includes('Expenses'))
-                        ? formatCurrency(stat.value)
-                        : stat.value.toLocaleString()}
-                    </p>
-                    <div className="flex items-center gap-1 mt-1">
-                      {stat.trend === 'up' ? (
-                        <ArrowUpRight className="h-3 w-3 text-green-500" />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3 text-red-500" />
-                      )}
-                      <span
-                        className={`text-xs font-medium ${
-                          stat.trend === 'up' ? 'text-green-500' : 'text-red-500'
-                        }`}
-                      >
-                        {stat.change}
-                      </span>
-                    </div>
-                  </div>
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${stat.color} text-white`}>
-                    <stat.icon size={20} />
-                  </div>
+      {/* Second row of stats */}
+      <motion.div variants={container} initial="hidden" animate="show"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.slice(4).map((s) => (
+          <motion.div key={s.title} variants={item}>
+            <Card className="border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="p-4">
+                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: s.gradient }}>
+                  <s.icon size={16} />
+                </div>
+                <p className="text-lg font-bold text-gray-900">
+                  {(s.title.includes('Expenses') || s.title.includes('Outstanding'))
+                    ? formatCurrency(s.value) : s.value.toLocaleString()}
+                </p>
+                <p className="mt-0.5 text-[11px] text-gray-400">{s.title}</p>
+                <div className="mt-1 flex items-center gap-0.5">
+                  {s.trend === 'up'
+                    ? <ArrowUpRight className="h-3 w-3 text-green-500" />
+                    : <ArrowDownRight className="h-3 w-3 text-red-400" />}
+                  <span className={`text-[11px] font-semibold ${s.trend === 'up' ? 'text-green-500' : 'text-red-400'}`}>{s.change}</span>
                 </div>
               </CardContent>
             </Card>
@@ -159,16 +122,35 @@ export default function AdminDashboardPage() {
         ))}
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <RevenueChart />
+      {/* Recent Orders section */}
+      <Card className="border-gray-100 bg-white shadow-sm">
+        <div className="flex items-center justify-between px-5 pt-5 pb-0">
+          <h2 className="text-base font-bold text-gray-900">Recent Orders (0)</h2>
         </div>
-        <div>
-          <TopCustomers />
-        </div>
-      </div>
 
-      <RecentTransactions />
+        {/* Tabs */}
+        <div className="flex items-center gap-0 border-b border-gray-100 px-5 mt-3">
+          {tabs.map((tab) => (
+            <button key={tab} onClick={() => setActiveTab(tab)}
+              className={`relative pb-2.5 pr-6 text-[13px] font-semibold transition-colors ${
+                activeTab === tab ? 'text-gray-900' : 'text-gray-400 hover:text-gray-600'
+              }`}>
+              {tab}
+              {activeTab === tab && (
+                <span className="absolute bottom-0 left-0 right-6 h-0.5 rounded-full bg-gray-900" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <RecentTransactions />
+      </Card>
+
+      {/* Charts */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2"><RevenueChart /></div>
+        <div><TopCustomers /></div>
+      </div>
     </div>
   );
 }

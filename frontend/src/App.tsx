@@ -8,6 +8,7 @@ import StaffLayout from '@/components/layout/StaffLayout';
 import LoginPage from '@/pages/auth/LoginPage';
 import AdminLoginPage from '@/pages/auth/AdminLoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
+import StaffLoginPage from '@/pages/auth/StaffLoginPage';
 import AdminDashboardPage from '@/pages/dashboard/AdminDashboardPage';
 import StaffDashboardPage from '@/pages/dashboard/StaffDashboardPage';
 import CustomersPage from '@/pages/customers/CustomersPage';
@@ -29,6 +30,7 @@ function App() {
         <Routes>
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/login/staff" element={<StaffLoginPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 

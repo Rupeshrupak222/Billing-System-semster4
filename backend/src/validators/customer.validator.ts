@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 export const createCustomerSchema = z.object({
   name: z.string().min(2, 'Name is required'),
-  company: z.string().min(2, 'Company name is required'),
-  email: z.string().email('Invalid email'),
+  company: z.string().optional(),
+  email: z.string().email('Invalid email').optional().or(z.literal('')),
   phone: z.string().min(10, 'Phone must be 10 digits'),
   gst: z.string().optional(),
   pan: z.string().optional(),

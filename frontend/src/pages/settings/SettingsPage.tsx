@@ -6,207 +6,125 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const tabs = [
-  { id: 'company', label: 'Company', icon: Building2 },
-  { id: 'invoice', label: 'Invoice', icon: FileText },
-  { id: 'payment', label: 'Payment', icon: CreditCard },
+  { id: 'company',  label: 'Company',  icon: Building2 },
+  { id: 'invoice',  label: 'Invoice',  icon: FileText },
+  { id: 'payment',  label: 'Payment',  icon: CreditCard },
   { id: 'security', label: 'Security', icon: Shield },
 ];
+
+const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-violet-400 focus-visible:border-violet-400';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('company');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-muted-foreground">Manage your billing system preferences</p>
+        <h1 className="text-xl font-bold text-gray-900">Settings</h1>
+        <p className="text-sm text-gray-500">Manage your billing system preferences</p>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 border-b border-gray-200">
         {tabs.map((tab) => (
-          <Button
-            key={tab.id}
-            variant={activeTab === tab.id ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setActiveTab(tab.id)}
-            className={activeTab === tab.id ? 'bg-adyapan hover:bg-adyapan-600' : ''}
-          >
-            <tab.icon size={16} className="mr-2" />
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+            className={`relative flex items-center gap-2 pb-2.5 pr-5 text-[13px] font-semibold transition-colors ${
+              activeTab === tab.id ? 'text-violet-700' : 'text-gray-400 hover:text-gray-600'
+            }`}>
+            <tab.icon size={14} />
             {tab.label}
-          </Button>
+            {activeTab === tab.id && <span className="absolute bottom-0 left-0 right-5 h-0.5 bg-violet-600 rounded-full" />}
+          </button>
         ))}
       </div>
 
       {activeTab === 'company' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Company Details</CardTitle>
-            <CardDescription>Update your company information</CardDescription>
+        <Card className="border-gray-100 bg-white shadow-sm">
+          <CardHeader className="border-b border-gray-100 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800">Company Details</CardTitle>
+            <CardDescription className="text-xs text-gray-400">Update your company information</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="companyName">Company Name</Label>
-                <Input id="companyName" defaultValue="Adyapan Technologies" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="gstNumber">GST Number</Label>
-                <Input id="gstNumber" defaultValue="29ABCDE1234F1Z5" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Company Name</Label><Input className={inputCls} defaultValue="Adyapan Technologies" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">GST Number</Label><Input className={inputCls} defaultValue="29ABCDE1234F1Z5" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" defaultValue="+91 9876543210" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="companyEmail">Email</Label>
-                <Input id="companyEmail" defaultValue="billing@adyapan.com" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Phone</Label><Input className={inputCls} defaultValue="+91 9876543210" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Email</Label><Input className={inputCls} defaultValue="billing@adyapan.com" /></div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
-              <Input id="address" defaultValue="123 Tech Park, Bangalore, Karnataka 560001" />
-            </div>
+            <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Address</Label><Input className={inputCls} defaultValue="123 Tech Park, Bangalore, Karnataka 560001" /></div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="city">City</Label>
-                <Input id="city" defaultValue="Bangalore" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="state">State</Label>
-                <Input id="state" defaultValue="Karnataka" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="pincode">Pincode</Label>
-                <Input id="pincode" defaultValue="560001" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">City</Label><Input className={inputCls} defaultValue="Bangalore" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">State</Label><Input className={inputCls} defaultValue="Karnataka" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Pincode</Label><Input className={inputCls} defaultValue="560001" /></div>
             </div>
-            <Button className="bg-adyapan hover:bg-adyapan-600">
-              <Save size={16} className="mr-2" />
-              Save Changes
-            </Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
 
       {activeTab === 'invoice' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Invoice Settings</CardTitle>
-            <CardDescription>Configure invoice numbering and templates</CardDescription>
+        <Card className="border-gray-100 bg-white shadow-sm">
+          <CardHeader className="border-b border-gray-100 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800">Invoice Settings</CardTitle>
+            <CardDescription className="text-xs text-gray-400">Configure invoice numbering and templates</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="invoicePrefix">Invoice Prefix</Label>
-                <Input id="invoicePrefix" defaultValue="INV" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="nextNumber">Next Invoice Number</Label>
-                <Input id="nextNumber" defaultValue="1235" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Invoice Prefix</Label><Input className={inputCls} defaultValue="INV" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Next Invoice Number</Label><Input className={inputCls} defaultValue="1235" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="defaultGst">Default GST %</Label>
-                <Input id="defaultGst" type="number" defaultValue="18" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="dueDays">Payment Due Days</Label>
-                <Input id="dueDays" type="number" defaultValue="30" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Default GST %</Label><Input className={inputCls} type="number" defaultValue="18" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Payment Due Days</Label><Input className={inputCls} type="number" defaultValue="30" /></div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="terms">Default Terms & Conditions</Label>
-              <textarea
-                id="terms"
-                className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                defaultValue="Payment is due within 30 days. Late payments may incur additional charges."
-              />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-gray-600">Default Terms & Conditions</Label>
+              <textarea className="flex min-h-[80px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" defaultValue="Payment is due within 30 days." />
             </div>
-            <Button className="bg-adyapan hover:bg-adyapan-600">
-              <Save size={16} className="mr-2" />
-              Save Changes
-            </Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
 
       {activeTab === 'payment' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Payment Gateway</CardTitle>
-            <CardDescription>Configure Razorpay and bank details</CardDescription>
+        <Card className="border-gray-100 bg-white shadow-sm">
+          <CardHeader className="border-b border-gray-100 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800">Payment Gateway</CardTitle>
+            <CardDescription className="text-xs text-gray-400">Configure Razorpay and bank details</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="razorpayKey">Razorpay Key ID</Label>
-                <Input id="razorpayKey" placeholder="rzp_live_xxxxxxxxxx" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="razorpaySecret">Razorpay Secret</Label>
-                <Input id="razorpaySecret" type="password" placeholder="••••••••" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Razorpay Key ID</Label><Input className={inputCls} placeholder="rzp_live_xxxxxxxxxx" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Razorpay Secret</Label><Input className={inputCls} type="password" placeholder="••••••••" /></div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="upiId">UPI ID</Label>
-              <Input id="upiId" placeholder="business@upi" />
+            <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">UPI ID</Label><Input className={inputCls} placeholder="business@upi" /></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Bank Name</Label><Input className={inputCls} placeholder="State Bank of India" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Account Number</Label><Input className={inputCls} placeholder="1234567890" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="bankName">Bank Name</Label>
-                <Input id="bankName" placeholder="State Bank of India" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="accountNumber">Account Number</Label>
-                <Input id="accountNumber" placeholder="1234567890" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">IFSC Code</Label><Input className={inputCls} placeholder="SBIN0001234" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Branch</Label><Input className={inputCls} placeholder="Main Branch" /></div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="ifsc">IFSC Code</Label>
-                <Input id="ifsc" placeholder="SBIN0001234" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="branch">Branch</Label>
-                <Input id="branch" placeholder="Main Branch" />
-              </div>
-            </div>
-            <Button className="bg-adyapan hover:bg-adyapan-600">
-              <Save size={16} className="mr-2" />
-              Save Changes
-            </Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
 
       {activeTab === 'security' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Security Settings</CardTitle>
-            <CardDescription>Manage access and security preferences</CardDescription>
+        <Card className="border-gray-100 bg-white shadow-sm">
+          <CardHeader className="border-b border-gray-100 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800">Security Settings</CardTitle>
+            <CardDescription className="text-xs text-gray-400">Manage access and security preferences</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
-              <Input id="currentPassword" type="password" />
-            </div>
+          <CardContent className="space-y-4 p-5">
+            <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Current Password</Label><Input className={inputCls} type="password" /></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password</Label>
-                <Input id="newPassword" type="password" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirmNewPassword">Confirm New Password</Label>
-                <Input id="confirmNewPassword" type="password" />
-              </div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">New Password</Label><Input className={inputCls} type="password" /></div>
+              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Confirm New Password</Label><Input className={inputCls} type="password" /></div>
             </div>
-            <Button className="bg-adyapan hover:bg-adyapan-600">
-              <Save size={16} className="mr-2" />
-              Update Password
-            </Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Update Password</Button>
           </CardContent>
         </Card>
       )}

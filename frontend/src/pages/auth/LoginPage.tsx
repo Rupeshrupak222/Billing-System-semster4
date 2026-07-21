@@ -1,120 +1,78 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { toast } from '@/hooks/use-toast';
+import { User, Shield, ArrowRight } from 'lucide-react';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
-
-const ADMIN_ROLES = ['OWNER', 'ADMIN'];
+const portals = [
+  { role: 'Employee', icon: User,   path: '/login/staff',  desc: 'Staff access'  },
+  { role: 'Admin',    icon: Shield, path: '/admin/login',  desc: 'Admin portal'  },
+];
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const onSubmit = async (data: LoginForm) => {
-    setIsLoading(true);
-    try {
-      const user = await login(data.email, data.password);
-      if (ADMIN_ROLES.includes(user.role)) {
-        toast({ title: 'Welcome!', description: 'Redirecting to admin panel...' });
-        navigate('/admin/dashboard');
-      } else {
-        toast({ title: 'Welcome back!', description: 'Login successful' });
-        navigate('/staff/dashboard');
-      }
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Invalid credentials';
-      toast({ title: 'Login Failed', description: message, variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-adyapan-900 via-adyapan-800 to-adyapan-600 p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+    <AuthLayout title="Welcome Back" subtitle="Choose your portal to sign in">
+
+      {/* ── Portal cards ── */}
+      <div className="flex flex-col gap-3">
+        {portals.map((p, i) => (
+          <motion.button
+            key={p.role}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            onClick={() => navigate(p.path)}
+            className="group flex items-center gap-4 rounded-2xl border border-orange-100 px-4 py-4 text-left transition-all duration-200 hover:border-[#F4620F]/40 hover:shadow-md active:scale-[0.99]"
+            style={{ background: '#FFF5EE' }}
+          >
+            {/* Icon box */}
+            <div
+              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl text-white"
+              style={{ background: '#F4620F' }}
+            >
+              <p.icon size={20} strokeWidth={1.8} />
+            </div>
+
+            {/* Label */}
+            <div className="flex-1 text-left">
+              <p className="text-[15px] font-semibold text-gray-800">{p.role}</p>
+              <p className="text-xs text-gray-400">{p.desc}</p>
+            </div>
+
+            {/* Arrow */}
+            <ArrowRight size={16} className="text-orange-300 transition-colors group-hover:text-[#F4620F]" />
+          </motion.button>
+        ))}
+      </div>
+
+      {/* ── Divider ── */}
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-gray-200" />
+        <span className="text-xs text-gray-400">or sign in directly</span>
+        <div className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      {/* ── Email sign-in button ── */}
+      <button
+        onClick={() => navigate('/login/staff')}
+        className="w-full rounded-2xl border border-[#F4620F]/40 bg-white py-3 text-sm font-semibold text-[#F4620F] transition hover:bg-orange-50 active:scale-[0.99]"
       >
-        <Card className="border-0 shadow-2xl">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-adyapan text-white">
-              <span className="text-xl font-bold">A</span>
-            </div>
-            <CardTitle className="text-2xl">Welcome Back</CardTitle>
-            <CardDescription>Sign in to Adyapan Billing System</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  {...register('email')}
-                />
-                {errors.email && (
-                  <p className="text-xs text-destructive">{errors.email.message}</p>
-                )}
-              </div>
+        Sign in with Email
+      </button>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  {...register('password')}
-                />
-                {errors.password && (
-                  <p className="text-xs text-destructive">{errors.password.message}</p>
-                )}
-              </div>
+      {/* ── Warning ── */}
+      <p className="mt-5 text-center text-[13px] font-semibold text-[#F4620F]">
+        🔒 Do not share your login credentials.
+      </p>
 
-              <Button type="submit" className="w-full bg-adyapan hover:bg-adyapan-600" disabled={isLoading}>
-                {isLoading ? 'Signing in...' : 'Sign In'}
-              </Button>
-            </form>
-
-            <div className="mt-4 text-center text-sm">
-              Don&apos;t have an account?{' '}
-              <Link to="/register" className="text-adyapan hover:underline">
-                Sign up
-              </Link>
-            </div>
-            <div className="mt-2 text-center text-sm">
-              <Link to="/admin/login" className="text-muted-foreground hover:text-adyapan hover:underline">
-                Admin Login →
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-    </div>
+      {/* ── Register link ── */}
+      <p className="mt-3 text-center text-sm text-gray-400">
+        Don't have an account?{' '}
+        <a href="/register" className="font-semibold text-[#F4620F] hover:underline">
+          Register
+        </a>
+      </p>
+    </AuthLayout>
   );
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -5,6 +6,8 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { toast } from '@/hooks/use-toast';
+import api from '@/lib/api';
 
 const customerSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -31,9 +34,11 @@ interface CustomerFormModalProps {
     gst: string;
   } | null;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
-export default function CustomerFormModal({ customer, onClose }: CustomerFormModalProps) {
+export default function CustomerFormModal({ customer, onClose, onSuccess }: CustomerFormModalProps) {
+  const [isLoading, setIsLoading] = useState(false);
   const {
     register,
     handleSubmit,
@@ -51,9 +56,27 @@ export default function CustomerFormModal({ customer, onClose }: CustomerFormMod
       : {},
   });
 
-  const onSubmit = (data: CustomerForm) => {
-    console.log('Customer data:', data);
-    onClose();
+  const onSubmit = async (data: CustomerForm) => {
+    setIsLoading(true);
+    try {
+      if (customer) {
+        await api.put(`/customers/${customer.id}`, data);
+        toast({ title: 'Customer updated successfully' });
+      } else {
+        await api.post('/customers', data);
+        toast({ title: 'Customer created successfully' });
+      }
+      onSuccess?.();
+      onClose();
+    } catch (error: unknown) {
+      toast({
+        title: 'Error',
+        description: error instanceof Error ? error.message : 'Something went wrong',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -127,11 +150,11 @@ export default function CustomerFormModal({ customer, onClose }: CustomerFormMod
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={isLoading}>
               Cancel
             </Button>
-            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600">
-              {customer ? 'Update' : 'Create'} Customer
+            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600" disabled={isLoading}>
+              {isLoading ? 'Saving...' : customer ? 'Update Customer' : 'Create Customer'}
             </Button>
           </div>
         </form>

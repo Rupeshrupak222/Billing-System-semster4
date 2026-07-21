@@ -19,7 +19,7 @@ export default function TopCustomers() {
         <div className="space-y-4">
           {customers.map((customer, index) => (
             <div key={customer.name} className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-adyapan/10 text-adyapan text-sm font-bold">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-600 text-sm font-bold flex-shrink-0">
                 {index + 1}
               </div>
               <div className="flex-1 min-w-0">

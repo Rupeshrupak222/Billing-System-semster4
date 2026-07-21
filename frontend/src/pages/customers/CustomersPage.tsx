@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Search, Download, Upload, MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
+import { Plus, Search, Download, Upload, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import CustomerFormModal from './components/CustomerFormModal';
 
@@ -47,51 +47,53 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-muted-foreground">Manage your customer database</p>
+          <h1 className="text-xl font-bold text-gray-900">Customers</h1>
+          <p className="text-sm text-gray-500">Manage your customer database</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Upload size={16} className="mr-2" />
+          <Button variant="outline" className="h-9 border-gray-200 text-gray-600 hover:border-[#F4620F] hover:text-[#F4620F] text-sm">
+            <Upload size={15} className="mr-2" />
             Import
           </Button>
-          <Button variant="outline" size="sm">
-            <Download size={16} className="mr-2" />
+          <Button variant="outline" className="h-9 border-gray-200 text-gray-600 hover:border-[#F4620F] hover:text-[#F4620F] text-sm">
+            <Download size={15} className="mr-2" />
             Export
           </Button>
-          <Button size="sm" className="bg-adyapan hover:bg-adyapan-600" onClick={() => { setSelectedCustomer(null); setShowForm(true); }}>
-            <Plus size={16} className="mr-2" />
+          <Button
+            className="h-9 text-sm font-semibold text-white"
+            style={{ background: '#F4620F' }}
+            onClick={() => { setSelectedCustomer(null); setShowForm(true); }}
+          >
+            <Plus size={15} className="mr-2" />
             Add Customer
           </Button>
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <CardTitle className="text-lg">All Customers ({filteredCustomers.length})</CardTitle>
-            <div className="relative w-full sm:w-64">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search customers..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
+      <Card className="border-gray-100 bg-white shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-100 px-5 py-4">
+          <span className="text-sm font-semibold text-gray-700">All Customers ({filteredCustomers.length})</span>
+          <div className="relative w-full sm:w-64">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Input
+              placeholder="Search customers..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-8 pl-8 text-sm border-gray-200 bg-gray-50 focus-visible:ring-[#F4620F]"
+            />
           </div>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b text-left">
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">Customer</th>
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">Contact</th>
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">GST</th>
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">Outstanding</th>
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">Orders</th>
-                  <th className="pb-3 text-xs font-medium text-muted-foreground">Actions</th>
+                <tr className="border-b border-gray-100 bg-gray-50/60">
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Customer</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Contact</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">GST</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Outstanding</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Orders</th>
+                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,32 +103,32 @@ export default function CustomersPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="border-b last:border-0 hover:bg-muted/50"
+                    className="border-b border-gray-100 last:border-0 hover:bg-orange-50/30 transition-colors"
                   >
-                    <td className="py-3">
-                      <p className="text-sm font-medium">{customer.name}</p>
-                      <p className="text-xs text-muted-foreground">{customer.company}</p>
+                    <td className="px-5 py-3.5 text-[13px]">
+                      <p className="font-medium text-gray-900">{customer.name}</p>
+                      <p className="text-xs text-gray-400">{customer.company}</p>
                     </td>
-                    <td className="py-3">
-                      <p className="text-sm">{customer.email}</p>
-                      <p className="text-xs text-muted-foreground">{customer.phone}</p>
+                    <td className="px-5 py-3.5 text-[13px]">
+                      <p className="text-gray-700">{customer.email}</p>
+                      <p className="text-xs text-gray-400">{customer.phone}</p>
                     </td>
-                    <td className="py-3 text-sm font-mono">{customer.gst}</td>
-                    <td className="py-3">
-                      <span className={`text-sm font-semibold ${customer.outstanding > 0 ? 'text-orange-500' : 'text-green-500'}`}>
+                    <td className="px-5 py-3.5 text-[13px] font-mono text-gray-700">{customer.gst}</td>
+                    <td className="px-5 py-3.5 text-[13px]">
+                      <span className={`font-semibold ${customer.outstanding > 0 ? 'text-orange-500' : 'text-green-500'}`}>
                         {formatCurrency(customer.outstanding)}
                       </span>
                     </td>
-                    <td className="py-3 text-sm">{customer.totalOrders}</td>
-                    <td className="py-3">
+                    <td className="px-5 py-3.5 text-[13px] text-gray-700">{customer.totalOrders}</td>
+                    <td className="px-5 py-3.5">
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-[#F4620F]">
                           <Eye size={14} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(customer)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-[#F4620F]" onClick={() => handleEdit(customer)}>
                           <Edit size={14} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:text-red-600">
                           <Trash2 size={14} />
                         </Button>
                       </div>

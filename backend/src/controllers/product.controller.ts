@@ -127,15 +127,16 @@ export class ProductController {
 
   async getLowStock(req: AuthRequest, res: Response, next: NextFunction) {
     try {
+      // Fetch all products for the company, then filter in JS so we can
+      // compare stock against each row's own lowStockThreshold value.
       const products = await prisma.product.findMany({
-        where: {
-          companyId: req.user!.companyId,
-          stock: { lte: prisma.product.fields.lowStockThreshold as any },
-        },
+        where: { companyId: req.user!.companyId },
         orderBy: { stock: 'asc' },
       });
 
-      res.json({ success: true, data: products });
+      const lowStock = products.filter((p) => p.stock <= p.lowStockThreshold);
+
+      res.json({ success: true, data: lowStock });
     } catch (error) {
       next(error);
     }
