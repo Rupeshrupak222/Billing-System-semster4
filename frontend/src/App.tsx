@@ -12,6 +12,9 @@ import ProductsPage from '@/pages/products/ProductsPage';
 import InvoicesPage from '@/pages/invoices/InvoicesPage';
 import PaymentsPage from '@/pages/payments/PaymentsPage';
 import ExpensesPage from '@/pages/expenses/ExpensesPage';
+import InventoryPage from '@/pages/inventory/InventoryPage';
+import PurchasePage from '@/pages/purchase/PurchasePage';
+import SchoolBillingPage from '@/pages/school-billing/SchoolBillingPage';
 import ReportsPage from '@/pages/reports/ReportsPage';
 import SettingsPage from '@/pages/settings/SettingsPage';
 
@@ -37,6 +40,9 @@ function App() {
             <Route path="invoices" element={<InvoicesPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="expenses" element={<ExpensesPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="purchase" element={<PurchasePage />} />
+            <Route path="school-billing" element={<SchoolBillingPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
