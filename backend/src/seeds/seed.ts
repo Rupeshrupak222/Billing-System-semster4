@@ -33,6 +33,19 @@ async function main() {
     },
   });
 
+  // Create staff/employee user
+  const staffPassword = await argon2.hash('Staff@123');
+  await prisma.user.create({
+    data: {
+      name: 'Staff User',
+      email: 'staff@adyapan.com',
+      password: staffPassword,
+      phone: '9876543211',
+      role: 'EMPLOYEE',
+      companyId: company.id,
+    },
+  });
+
   // Create categories
   const categories = ['Electronics', 'Accessories', 'Furniture', 'Stationery', 'Services'];
   for (const name of categories) {
@@ -83,6 +96,7 @@ async function main() {
 
   console.log('✅ Seeding completed!');
   console.log('📧 Admin Login: admin@adyapan.com / Admin@123');
+  console.log('📧 Staff Login: staff@adyapan.com / Staff@123');
 }
 
 main()

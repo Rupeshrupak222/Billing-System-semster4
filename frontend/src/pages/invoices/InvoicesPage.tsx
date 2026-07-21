@@ -5,12 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import InvoiceViewModal from './components/InvoiceViewModal';
 
-interface Invoice {
+export interface Invoice {
   id: string;
   number: string;
   customer: string;
+  customerAddress: string;
+  customerGst: string;
+  customerPhone: string;
   type: string;
+  items: { name: string; qty: number; price: number; gstPercent: number }[];
   amount: number;
   gst: number;
   total: number;
@@ -20,11 +25,57 @@ interface Invoice {
 }
 
 const mockInvoices: Invoice[] = [
-  { id: '1', number: 'INV-2024-001234', customer: 'Rajesh Enterprises', type: 'Tax Invoice', amount: 50000, gst: 9000, total: 59000, date: '2024-03-15', dueDate: '2024-04-15', status: 'paid' },
-  { id: '2', number: 'INV-2024-001233', customer: 'Sharma Trading', type: 'Tax Invoice', amount: 28000, gst: 5040, total: 33040, date: '2024-03-14', dueDate: '2024-04-14', status: 'pending' },
-  { id: '3', number: 'EST-2024-000045', customer: 'Patel Industries', type: 'Estimate', amount: 120000, gst: 21600, total: 141600, date: '2024-03-13', dueDate: '2024-03-20', status: 'draft' },
-  { id: '4', number: 'INV-2024-001232', customer: 'Gupta Electronics', type: 'Tax Invoice', amount: 8500, gst: 1530, total: 10030, date: '2024-03-12', dueDate: '2024-03-27', status: 'overdue' },
-  { id: '5', number: 'PRO-2024-000012', customer: 'Kumar & Sons', type: 'Proforma', amount: 75000, gst: 13500, total: 88500, date: '2024-03-11', dueDate: '2024-04-11', status: 'pending' },
+  {
+    id: '1', number: 'INV-2024-001234', customer: 'Rajesh Enterprises',
+    customerAddress: '123 MG Road, Bangalore 560001', customerGst: '29ABCDE1234F1Z5', customerPhone: '9876543210',
+    type: 'Tax Invoice',
+    items: [
+      { name: 'Wireless Mouse', qty: 10, price: 599, gstPercent: 18 },
+      { name: 'USB-C Cable', qty: 20, price: 199, gstPercent: 18 },
+      { name: 'Laptop Stand', qty: 5, price: 1499, gstPercent: 18 },
+    ],
+    amount: 50000, gst: 9000, total: 59000, date: '2024-03-15', dueDate: '2024-04-15', status: 'paid'
+  },
+  {
+    id: '2', number: 'INV-2024-001233', customer: 'Sharma Trading',
+    customerAddress: '45 Nehru Place, Delhi 110019', customerGst: '07FGHIJ5678K2L6', customerPhone: '9876543211',
+    type: 'Tax Invoice',
+    items: [
+      { name: 'Mechanical Keyboard', qty: 5, price: 3999, gstPercent: 18 },
+      { name: 'Monitor Arm', qty: 3, price: 2799, gstPercent: 18 },
+    ],
+    amount: 28000, gst: 5040, total: 33040, date: '2024-03-14', dueDate: '2024-04-14', status: 'pending'
+  },
+  {
+    id: '3', number: 'EST-2024-000045', customer: 'Patel Industries',
+    customerAddress: '78 SG Highway, Ahmedabad 380015', customerGst: '24MNOPQ9012R3S7', customerPhone: '9876543212',
+    type: 'Estimate',
+    items: [
+      { name: 'Server Rack', qty: 2, price: 45000, gstPercent: 18 },
+      { name: 'Network Switch', qty: 4, price: 7500, gstPercent: 18 },
+    ],
+    amount: 120000, gst: 21600, total: 141600, date: '2024-03-13', dueDate: '2024-03-20', status: 'draft'
+  },
+  {
+    id: '4', number: 'INV-2024-001232', customer: 'Gupta Electronics',
+    customerAddress: '12 Lal Bazar, Kolkata 700001', customerGst: '19TUVWX3456Y4Z8', customerPhone: '9876543213',
+    type: 'Tax Invoice',
+    items: [
+      { name: 'USB-C Cable', qty: 30, price: 199, gstPercent: 18 },
+      { name: 'Wireless Mouse', qty: 5, price: 599, gstPercent: 18 },
+    ],
+    amount: 8500, gst: 1530, total: 10030, date: '2024-03-12', dueDate: '2024-03-27', status: 'overdue'
+  },
+  {
+    id: '5', number: 'PRO-2024-000012', customer: 'Kumar & Sons',
+    customerAddress: '90 Anna Salai, Chennai 600002', customerGst: '33ABCDE7890F5G9', customerPhone: '9876543214',
+    type: 'Proforma',
+    items: [
+      { name: 'Laptop Stand', qty: 20, price: 1499, gstPercent: 18 },
+      { name: 'Monitor Arm', qty: 15, price: 2799, gstPercent: 18 },
+    ],
+    amount: 75000, gst: 13500, total: 88500, date: '2024-03-11', dueDate: '2024-04-11', status: 'pending'
+  },
 ];
 
 const statusColors: Record<string, string> = {
@@ -39,6 +90,7 @@ const invoiceTypes = ['All', 'Tax Invoice', 'Estimate', 'Quotation', 'Proforma',
 export default function InvoicesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('All');
+  const [viewInvoice, setViewInvoice] = useState<Invoice | null>(null);
 
   const filteredInvoices = mockInvoices.filter((inv) => {
     const matchesSearch =
@@ -47,6 +99,28 @@ export default function InvoicesPage() {
     const matchesType = selectedType === 'All' || inv.type === selectedType;
     return matchesSearch && matchesType;
   });
+
+  const handlePrint = (invoice: Invoice) => {
+    setViewInvoice(invoice);
+    setTimeout(() => {
+      window.print();
+    }, 300);
+  };
+
+  const handleShare = (invoice: Invoice) => {
+    if (navigator.share) {
+      navigator.share({
+        title: `Invoice ${invoice.number}`,
+        text: `Invoice ${invoice.number} for ${invoice.customer} - ${formatCurrency(invoice.total)}`,
+        url: window.location.href,
+      });
+    } else {
+      navigator.clipboard.writeText(
+        `Invoice: ${invoice.number}\nCustomer: ${invoice.customer}\nAmount: ${formatCurrency(invoice.total)}\nStatus: ${invoice.status}`
+      );
+      alert('Invoice details copied to clipboard!');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -140,13 +214,31 @@ export default function InvoicesPage() {
                     </td>
                     <td className="py-3">
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="View Invoice"
+                          onClick={() => setViewInvoice(invoice)}
+                        >
                           <Eye size={14} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Print Invoice"
+                          onClick={() => handlePrint(invoice)}
+                        >
                           <Printer size={14} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Share Invoice"
+                          onClick={() => handleShare(invoice)}
+                        >
                           <Share2 size={14} />
                         </Button>
                       </div>
@@ -158,6 +250,13 @@ export default function InvoicesPage() {
           </div>
         </CardContent>
       </Card>
+
+      {viewInvoice && (
+        <InvoiceViewModal
+          invoice={viewInvoice}
+          onClose={() => setViewInvoice(null)}
+        />
+      )}
     </div>
   );
 }

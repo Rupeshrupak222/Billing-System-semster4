@@ -1,0 +1,118 @@
+import { motion } from 'framer-motion';
+import {
+  FileText,
+  IndianRupee,
+  Package,
+  ArrowUpRight,
+  ArrowDownRight,
+  User,
+} from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { formatCurrency } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
+import RecentTransactions from './components/RecentTransactions';
+
+const stats = [
+  {
+    title: "Today's Sales",
+    value: 45200,
+    change: '+12.5%',
+    trend: 'up',
+    icon: IndianRupee,
+    color: 'bg-green-500',
+  },
+  {
+    title: 'My Invoices',
+    value: 28,
+    change: '+3',
+    trend: 'up',
+    icon: FileText,
+    color: 'bg-adyapan',
+  },
+  {
+    title: 'Products Available',
+    value: 856,
+    change: '+2.1%',
+    trend: 'up',
+    icon: Package,
+    color: 'bg-cyan-500',
+  },
+];
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
+export default function StaffDashboardPage() {
+  const { user } = useAuth();
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-adyapan text-white">
+          <User size={20} />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Staff Dashboard</h1>
+          <p className="text-muted-foreground">
+            Welcome, {user?.name}! Here&apos;s your work overview.
+          </p>
+        </div>
+      </div>
+
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid gap-4 md:grid-cols-3"
+      >
+        {stats.map((stat) => (
+          <motion.div key={stat.title} variants={item}>
+            <Card className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{stat.title}</p>
+                    <p className="text-2xl font-bold mt-1">
+                      {typeof stat.value === 'number' && stat.title.includes('Sales')
+                        ? formatCurrency(stat.value)
+                        : stat.value.toLocaleString()}
+                    </p>
+                    <div className="flex items-center gap-1 mt-1">
+                      {stat.trend === 'up' ? (
+                        <ArrowUpRight className="h-3 w-3 text-green-500" />
+                      ) : (
+                        <ArrowDownRight className="h-3 w-3 text-red-500" />
+                      )}
+                      <span
+                        className={`text-xs font-medium ${
+                          stat.trend === 'up' ? 'text-green-500' : 'text-red-500'
+                        }`}
+                      >
+                        {stat.change}
+                      </span>
+                    </div>
+                  </div>
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${stat.color} text-white`}>
+                    <stat.icon size={20} />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      <RecentTransactions />
+    </div>
+  );
+}

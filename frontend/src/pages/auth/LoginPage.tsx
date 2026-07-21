@@ -18,6 +18,8 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+const ADMIN_ROLES = ['OWNER', 'ADMIN'];
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -34,9 +36,14 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
     try {
-      await login(data.email, data.password);
-      toast({ title: 'Welcome back!', description: 'Login successful' });
-      navigate('/dashboard');
+      const user = await login(data.email, data.password);
+      if (ADMIN_ROLES.includes(user.role)) {
+        toast({ title: 'Welcome!', description: 'Redirecting to admin panel...' });
+        navigate('/admin/dashboard');
+      } else {
+        toast({ title: 'Welcome back!', description: 'Login successful' });
+        navigate('/staff/dashboard');
+      }
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Invalid credentials';
       toast({ title: 'Login Failed', description: message, variant: 'destructive' });
@@ -98,6 +105,11 @@ export default function LoginPage() {
               Don&apos;t have an account?{' '}
               <Link to="/register" className="text-adyapan hover:underline">
                 Sign up
+              </Link>
+            </div>
+            <div className="mt-2 text-center text-sm">
+              <Link to="/admin/login" className="text-muted-foreground hover:text-adyapan hover:underline">
+                Admin Login →
               </Link>
             </div>
           </CardContent>

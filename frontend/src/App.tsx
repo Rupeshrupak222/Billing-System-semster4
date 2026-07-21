@@ -3,10 +3,13 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/context/AuthContext';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import DashboardLayout from '@/components/layout/DashboardLayout';
+import AdminLayout from '@/components/layout/AdminLayout';
+import StaffLayout from '@/components/layout/StaffLayout';
 import LoginPage from '@/pages/auth/LoginPage';
+import AdminLoginPage from '@/pages/auth/AdminLoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
-import DashboardPage from '@/pages/dashboard/DashboardPage';
+import AdminDashboardPage from '@/pages/dashboard/AdminDashboardPage';
+import StaffDashboardPage from '@/pages/dashboard/StaffDashboardPage';
 import CustomersPage from '@/pages/customers/CustomersPage';
 import ProductsPage from '@/pages/products/ProductsPage';
 import InvoicesPage from '@/pages/invoices/InvoicesPage';
@@ -17,24 +20,29 @@ import PurchasePage from '@/pages/purchase/PurchasePage';
 import SchoolBillingPage from '@/pages/school-billing/SchoolBillingPage';
 import ReportsPage from '@/pages/reports/ReportsPage';
 import SettingsPage from '@/pages/settings/SettingsPage';
+import StaffManagementPage from '@/pages/staff/StaffManagementPage';
 
 function App() {
   return (
     <ThemeProvider defaultTheme="light" storageKey="adyapan-theme">
       <AuthProvider>
         <Routes>
+          {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Admin routes - Only OWNER and ADMIN can access */}
           <Route
-            path="/"
+            path="/admin"
             element={
-              <ProtectedRoute>
-                <DashboardLayout />
+              <ProtectedRoute allowedRoles={['OWNER', 'ADMIN']}>
+                <AdminLayout />
               </ProtectedRoute>
             }
           >
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<DashboardPage />} />
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="invoices" element={<InvoicesPage />} />
@@ -44,8 +52,30 @@ function App() {
             <Route path="purchase" element={<PurchasePage />} />
             <Route path="school-billing" element={<SchoolBillingPage />} />
             <Route path="reports" element={<ReportsPage />} />
+            <Route path="staff" element={<StaffManagementPage />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
+
+          {/* Staff routes - EMPLOYEE and other roles */}
+          <Route
+            path="/staff"
+            element={
+              <ProtectedRoute allowedRoles={['EMPLOYEE', 'STAFF']}>
+                <StaffLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/staff/dashboard" replace />} />
+            <Route path="dashboard" element={<StaffDashboardPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="invoices" element={<InvoicesPage />} />
+            <Route path="payments" element={<PaymentsPage />} />
+          </Route>
+
+          {/* Default redirect */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
         <Toaster />
       </AuthProvider>
