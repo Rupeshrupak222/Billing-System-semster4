@@ -65,11 +65,11 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
         <div class="invoice-container">
           <div class="header">
             <div class="header-left">
-              <div class="company-name">Adyapan Technologies</div>
+              <div class="company-name">Adyapan Edutech Pvt Ltd</div>
               <div class="company-details">
-                123 Tech Park, Bangalore, Karnataka 560001<br/>
-                GSTIN: 29ABCDE1234F1Z5<br/>
-                Phone: +91 9876543210 | Email: billing@adyapan.com
+                Sattva Magnus, Sabza Colony, Toli Chowki, Hyderabad, Telangana 500008<br/>
+                GSTIN: 36ABCDE1234F1Z5<br/>
+                Phone: +91 8179124566 | Email: support@adyapan.com
               </div>
             </div>
             <div class="header-right">
@@ -91,7 +91,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
               <div class="detail-label">Invoice Details</div>
               <p><span class="text-gray">Date:</span> ${formatDate(invoice.date)}</p>
               <p><span class="text-gray">Due Date:</span> ${formatDate(invoice.dueDate)}</p>
-              <p><span class="text-gray">Place of Supply:</span> Karnataka (29)</p>
+              <p><span class="text-gray">Place of Supply:</span> Telangana (36)</p>
             </div>
           </div>
 
@@ -151,7 +151,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
             </div>
             <div class="footer-right">
               <p class="sig">Authorized Signature</p>
-              <p class="company">Adyapan Technologies</p>
+              <p class="company">Adyapan Edutech Pvt Ltd</p>
             </div>
           </div>
         </div>
@@ -244,10 +244,10 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
               {/* Header */}
               <div className="flex justify-between items-start mb-8 pb-5 border-b-[3px] border-[#1e40af]">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#1e40af]">Adyapan Technologies</h1>
-                  <p className="text-xs text-gray-500 mt-1">123 Tech Park, Bangalore, Karnataka 560001</p>
-                  <p className="text-xs text-gray-500">GSTIN: 29ABCDE1234F1Z5</p>
-                  <p className="text-xs text-gray-500">Phone: +91 9876543210 | Email: billing@adyapan.com</p>
+                  <h1 className="text-2xl font-bold text-[#1e40af]">Adyapan Edutech Pvt Ltd</h1>
+                  <p className="text-xs text-gray-500 mt-1">Sattva Magnus, Sabza Colony, Toli Chowki, Hyderabad, Telangana 500008</p>
+                  <p className="text-xs text-gray-500">GSTIN: 36ABCDE1234F1Z5</p>
+                  <p className="text-xs text-gray-500">Phone: +91 8179124566 | Email: support@adyapan.com</p>
                 </div>
                 <div className="text-right">
                   <h2 className="text-2xl font-bold text-[#1e40af]">{invoice.type.toUpperCase()}</h2>
@@ -276,7 +276,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
                   <h4 className="text-xs uppercase text-gray-500 font-semibold mb-2">Invoice Details</h4>
                   <p className="text-sm"><span className="text-gray-500">Date:</span> {formatDate(invoice.date)}</p>
                   <p className="text-sm"><span className="text-gray-500">Due Date:</span> {formatDate(invoice.dueDate)}</p>
-                  <p className="text-sm"><span className="text-gray-500">Place of Supply:</span> Karnataka (29)</p>
+                  <p className="text-sm"><span className="text-gray-500">Place of Supply:</span> Telangana (36)</p>
                 </div>
               </div>
 
@@ -339,7 +339,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 mb-8">Authorized Signature</p>
-                  <p className="text-sm font-semibold text-[#1e40af]">Adyapan Technologies</p>
+                  <p className="text-sm font-semibold text-[#1e40af]">Adyapan Edutech Pvt Ltd</p>
                 </div>
               </div>
             </div>

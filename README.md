@@ -120,4 +120,4 @@ npm run dev
 
 ## License
 
-Proprietary - Adyapan Technologies
+Proprietary - Adyapan Edutech Pvt Ltd
