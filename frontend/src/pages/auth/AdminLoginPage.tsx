@@ -22,7 +22,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 const ADMIN_ROLES = ['OWNER', 'ADMIN'];
 
 export default function AdminLoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -39,15 +39,13 @@ export default function AdminLoginPage() {
     try {
       const user = await login(data.email, data.password);
       if (!ADMIN_ROLES.includes(user.role)) {
+        // Staff ne admin login use kiya — block karo
         toast({
           title: 'Access Denied',
-          description: 'You do not have admin access. Please use the staff login.',
+          description: 'You do not have admin access. Please use the Staff Login page.',
           variant: 'destructive',
         });
-        // Logout since they don't have admin role
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        window.location.href = '/login';
+        logout();
         return;
       }
       toast({ title: 'Welcome Admin!', description: 'Login successful' });
