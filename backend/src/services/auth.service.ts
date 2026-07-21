@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import type { SignOptions } from 'jsonwebtoken';
 import argon2 from 'argon2';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
@@ -175,16 +176,19 @@ export class AuthService {
   }
 
   private generateTokens(user: { id: string; email: string; role: string; companyId: string }) {
+    const accessTokenExpiry = (process.env.JWT_EXPIRES_IN || '15m') as SignOptions['expiresIn'];
+    const refreshTokenExpiry = (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as SignOptions['expiresIn'];
+
     const accessToken = jwt.sign(
       { id: user.id, email: user.email, role: user.role, companyId: user.companyId },
       process.env.JWT_SECRET!,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '15m' }
+      { expiresIn: accessTokenExpiry }
     );
 
     const refreshToken = jwt.sign(
       { id: user.id },
       process.env.JWT_REFRESH_SECRET!,
-      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
+      { expiresIn: refreshTokenExpiry }
     );
 
     return { accessToken, refreshToken };

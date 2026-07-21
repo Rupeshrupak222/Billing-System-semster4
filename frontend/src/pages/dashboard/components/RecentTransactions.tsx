@@ -1,4 +1,4 @@
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 
 const transactions = [
   { id: 'INV-001234', customer: 'Rajesh Enterprises', amount: 15600, date: '2024-03-15', status: 'paid',    payment: 'UPI',  source: 'Web' },
