@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import argon2 from 'argon2';
+import bcrypt from 'bcryptjs';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
 
@@ -21,7 +21,7 @@ export class AuthService {
       throw new AppError('Email already registered', 400);
     }
 
-    const hashedPassword = await argon2.hash(data.password);
+    const hashedPassword = await bcrypt.hash(data.password, 12);
 
     // Create company first
     const company = await prisma.company.create({
@@ -77,7 +77,7 @@ export class AuthService {
       throw new AppError('Invalid credentials', 401);
     }
 
-    const isPasswordValid = await argon2.verify(user.password, password);
+    const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
       throw new AppError('Invalid credentials', 401);
     }
