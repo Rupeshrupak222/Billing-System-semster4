@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 
 interface ProtectedRouteProps {
@@ -10,6 +10,7 @@ const ADMIN_ROLES = ['OWNER', 'ADMIN'];
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
     return (
@@ -19,12 +20,14 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
     );
   }
 
+  // Not logged in → send to appropriate login page
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    const isAdminPath = location.pathname.startsWith('/admin');
+    return <Navigate to={isAdminPath ? '/admin/login' : '/staff/login'} replace />;
   }
 
+  // Wrong role → redirect to own dashboard
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
-    // Redirect to appropriate dashboard based on role
     if (ADMIN_ROLES.includes(user.role)) {
       return <Navigate to="/admin/dashboard" replace />;
     }
