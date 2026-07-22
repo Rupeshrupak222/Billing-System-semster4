@@ -9,7 +9,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
   const { theme, setTheme } = useTheme();
 
   return (
-    <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-gray-100 bg-white px-4 md:px-5">
+    <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-white/40 bg-white/65 backdrop-blur-md px-4 md:px-5">
       <button onClick={onMenuClick} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 md:hidden">
         <Menu size={18} />
       </button>
@@ -30,25 +30,25 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <input
           type="text"
           placeholder="Search..."
-          className="h-9 w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-4 text-[13px] text-gray-700 placeholder-gray-400 outline-none focus:border-violet-400/50 focus:bg-white focus:ring-2 focus:ring-violet-100 transition"
+          className="h-9 w-full rounded-xl border border-white/50 bg-white/50 pl-9 pr-4 text-[13px] text-gray-700 placeholder-gray-400 outline-none focus:border-violet-400/50 focus:bg-white/80 focus:ring-2 focus:ring-violet-100 transition backdrop-blur-sm"
         />
       </div>
 
       <div className="ml-auto flex items-center gap-1">
         {/* Theme */}
         <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 transition">
+          className="rounded-lg p-2 text-gray-600 hover:bg-white/50 transition">
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
 
         {/* Notifications */}
-        <button className="relative rounded-lg p-2 text-gray-400 hover:bg-gray-100 transition">
+        <button className="relative rounded-lg p-2 text-gray-600 hover:bg-white/50 transition">
           <Bell size={16} />
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-violet-500" />
         </button>
 
         {/* Avatar */}
-        <div className="ml-1 flex items-center gap-2 pl-2 border-l border-gray-100">
+        <div className="ml-1 flex items-center gap-2 pl-2 border-l border-white/40">
           <div className="hidden text-right sm:block">
             <p className="text-[12px] font-semibold leading-tight text-gray-800">{user?.name}</p>
             <p className="text-[11px] capitalize text-violet-600 font-medium">{user?.role?.toLowerCase()}</p>

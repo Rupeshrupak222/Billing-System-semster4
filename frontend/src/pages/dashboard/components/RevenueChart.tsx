@@ -26,11 +26,11 @@ const data = [
 
 export default function RevenueChart() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Revenue Overview</CardTitle>
+    <Card className="border-gray-100 bg-white shadow-sm">
+      <CardHeader className="border-b border-gray-100 px-5 py-4">
+        <CardTitle className="text-sm font-semibold text-gray-800">Revenue Overview</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5">
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>

@@ -11,11 +11,11 @@ const customers = [
 
 export default function TopCustomers() {
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Top Customers</CardTitle>
+    <Card className="h-full border-gray-100 bg-white shadow-sm">
+      <CardHeader className="border-b border-gray-100 px-5 py-4">
+        <CardTitle className="text-sm font-semibold text-gray-800">Top Customers</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5">
         <div className="space-y-4">
           {customers.map((customer, index) => (
             <div key={customer.name} className="flex items-center gap-3">
@@ -23,10 +23,10 @@ export default function TopCustomers() {
                 {index + 1}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{customer.name}</p>
-                <p className="text-xs text-muted-foreground">{customer.orders} orders</p>
+                <p className="text-[13px] font-semibold text-gray-800 truncate">{customer.name}</p>
+                <p className="text-[11px] text-gray-400">{customer.orders} orders</p>
               </div>
-              <p className="text-sm font-semibold">{formatCurrency(customer.amount)}</p>
+              <p className="text-[13px] font-bold text-gray-900">{formatCurrency(customer.amount)}</p>
             </div>
           ))}
         </div>

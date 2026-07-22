@@ -28,22 +28,22 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; color: #1f2937; }
           .invoice-container { max-width: 800px; margin: 0 auto; border: 1px solid #e5e7eb; padding: 40px; }
-          .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; border-bottom: 3px solid #1e40af; padding-bottom: 20px; }
-          .company-name { font-size: 24px; font-weight: bold; color: #1e40af; }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; border-bottom: 3px solid #7c3aed; padding-bottom: 20px; }
+          .company-name { font-size: 24px; font-weight: bold; color: #7c3aed; }
           .company-details { font-size: 12px; color: #6b7280; margin-top: 5px; }
-          .invoice-title { font-size: 28px; font-weight: bold; color: #1e40af; text-align: right; }
+          .invoice-title { font-size: 28px; font-weight: bold; color: #7c3aed; text-align: right; }
           .invoice-number { font-size: 14px; color: #6b7280; text-align: right; }
           .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
           .detail-section h4 { font-size: 12px; text-transform: uppercase; color: #6b7280; margin-bottom: 8px; font-weight: 600; }
           .detail-section p { font-size: 14px; line-height: 1.6; }
           .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-          .items-table th { background-color: #1e40af; color: white; padding: 10px 12px; text-align: left; font-size: 12px; text-transform: uppercase; }
+          .items-table th { background-color: #7c3aed; color: white; padding: 10px 12px; text-align: left; font-size: 12px; text-transform: uppercase; }
           .items-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
           .items-table tr:nth-child(even) { background-color: #f9fafb; }
           .totals { display: flex; justify-content: flex-end; }
           .totals-table { width: 280px; }
           .totals-table tr td { padding: 6px 12px; font-size: 13px; }
-          .totals-table tr:last-child td { font-weight: bold; font-size: 16px; border-top: 2px solid #1e40af; padding-top: 10px; color: #1e40af; }
+          .totals-table tr:last-child td { font-weight: bold; font-size: 16px; border-top: 2px solid #7c3aed; padding-top: 10px; color: #7c3aed; }
           .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; }
           .footer p { font-size: 11px; color: #6b7280; }
           .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
@@ -111,7 +111,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
               <Download size={14} className="mr-2" />
               Download
             </Button>
-            <Button size="sm" className="bg-adyapan hover:bg-adyapan-600" onClick={handlePrint}>
+            <Button size="sm" className="bg-violet-600 hover:bg-violet-700 text-white" onClick={handlePrint}>
               <Printer size={14} className="mr-2" />
               Print
             </Button>
@@ -126,15 +126,15 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
           <div ref={printRef}>
             <div className="invoice-container border rounded-lg p-8 bg-white text-gray-900">
               {/* Header */}
-              <div className="flex justify-between items-start mb-8 pb-5 border-b-[3px] border-[#1e40af]">
+              <div className="flex justify-between items-start mb-8 pb-5 border-b-[3px] border-[#7c3aed]">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#1e40af]">Adyapan Technologies</h1>
+                  <h1 className="text-2xl font-bold text-[#7c3aed]">Adyapan Technologies</h1>
                   <p className="text-xs text-gray-500 mt-1">123 Tech Park, Bangalore, Karnataka 560001</p>
                   <p className="text-xs text-gray-500">GSTIN: 29ABCDE1234F1Z5</p>
                   <p className="text-xs text-gray-500">Phone: +91 9876543210 | Email: billing@adyapan.com</p>
                 </div>
                 <div className="text-right">
-                  <h2 className="text-2xl font-bold text-[#1e40af]">{invoice.type.toUpperCase()}</h2>
+                  <h2 className="text-2xl font-bold text-[#7c3aed]">{invoice.type.toUpperCase()}</h2>
                   <p className="text-sm text-gray-500 mt-1">{invoice.number}</p>
                   <span className={`mt-2 inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase
                     ${invoice.status === 'paid' ? 'bg-green-100 text-green-800' : ''}
@@ -167,7 +167,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
               {/* Items Table */}
               <table className="w-full mb-8 border-collapse">
                 <thead>
-                  <tr className="bg-[#1e40af] text-white">
+                  <tr className="bg-[#7c3aed] text-white">
                     <th className="px-3 py-2 text-left text-xs font-semibold uppercase">#</th>
                     <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Item</th>
                     <th className="px-3 py-2 text-center text-xs font-semibold uppercase">Qty</th>
@@ -207,7 +207,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
                     <span className="text-gray-500">SGST (9%):</span>
                     <span>{formatCurrency(sgst)}</span>
                   </div>
-                  <div className="flex justify-between py-2 text-base font-bold border-t-2 border-[#1e40af] mt-2 text-[#1e40af]">
+                  <div className="flex justify-between py-2 text-base font-bold border-t-2 border-[#7c3aed] mt-2 text-[#7c3aed]">
                     <span>Grand Total:</span>
                     <span>{formatCurrency(grandTotal)}</span>
                   </div>
@@ -223,7 +223,7 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 mb-8">Authorized Signature</p>
-                  <p className="text-sm font-semibold text-[#1e40af]">Adyapan Technologies</p>
+                  <p className="text-sm font-semibold text-[#7c3aed]">Adyapan Technologies</p>
                 </div>
               </div>
             </div>
@@ -233,3 +233,4 @@ export default function InvoiceViewModal({ invoice, onClose }: InvoiceViewModalP
     </div>
   );
 }
+
