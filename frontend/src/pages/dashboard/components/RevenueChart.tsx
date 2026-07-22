@@ -26,18 +26,18 @@ const data = [
 
 export default function RevenueChart() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Revenue Overview</CardTitle>
+    <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl">
+      <CardHeader className="border-b border-white/10 px-5 py-4">
+        <CardTitle className="text-sm font-semibold text-gray-800">Revenue Overview</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5">
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#1e40af" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#1e40af" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorExpenses" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
@@ -55,18 +55,12 @@ export default function RevenueChart() {
                   `₹${value.toLocaleString('en-IN')}`
                 }
               />
-              <Area
-                type="monotone"
-                dataKey="revenue"
-                stroke="#1e40af"
-                fillOpacity={1}
-                fill="url(#colorRevenue)"
-                name="Revenue"
-              />
+              <Area type="monotone" dataKey="revenue" stroke="#7c3aed" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" name="Revenue" />
               <Area
                 type="monotone"
                 dataKey="expenses"
                 stroke="#ef4444"
+                strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#colorExpenses)"
                 name="Expenses"

@@ -7,9 +7,7 @@ import { Button } from '@/components/ui/button';
 import { productApi, invoiceApi, paymentApi } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
 
-interface HeaderProps {
-  onMenuClick: () => void;
-}
+interface HeaderProps { onMenuClick: () => void; }
 
 interface Notification {
   id: string;
@@ -21,7 +19,7 @@ interface Notification {
 }
 
 export default function Header({ onMenuClick }: HeaderProps) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -181,7 +179,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
             <p className="text-sm font-medium">{user?.name}</p>
             <p className="text-xs text-muted-foreground capitalize">{user?.role?.toLowerCase()}</p>
           </div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-adyapan text-white text-sm font-medium">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white bg-gradient-to-br from-violet-500 to-violet-700 shadow-lg">
             {user?.name?.charAt(0).toUpperCase()}
           </div>
         </div>

@@ -11,22 +11,22 @@ const customers = [
 
 export default function TopCustomers() {
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Top Customers</CardTitle>
+    <Card className="anime-card h-full border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl">
+      <CardHeader className="border-b border-white/10 px-5 py-4">
+        <CardTitle className="text-sm font-semibold text-gray-800">Top Customers</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5">
         <div className="space-y-4">
           {customers.map((customer, index) => (
-            <div key={customer.name} className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-adyapan/10 text-adyapan text-sm font-bold">
+            <div key={customer.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors duration-200">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-violet-700 text-white text-sm font-bold flex-shrink-0">
                 {index + 1}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{customer.name}</p>
-                <p className="text-xs text-muted-foreground">{customer.orders} orders</p>
+                <p className="text-[13px] font-semibold text-gray-800 truncate">{customer.name}</p>
+                <p className="text-[11px] text-gray-400">{customer.orders} orders</p>
               </div>
-              <p className="text-sm font-semibold">{formatCurrency(customer.amount)}</p>
+              <p className="text-[13px] font-bold text-gray-900">{formatCurrency(customer.amount)}</p>
             </div>
           ))}
         </div>

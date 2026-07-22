@@ -1,56 +1,58 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 
 const transactions = [
-  { id: 'INV-001234', customer: 'Rajesh Enterprises', amount: 15600, date: '2024-03-15', status: 'paid' },
-  { id: 'INV-001233', customer: 'Sharma Trading', amount: 28400, date: '2024-03-15', status: 'pending' },
-  { id: 'INV-001232', customer: 'Patel Industries', amount: 42000, date: '2024-03-14', status: 'paid' },
-  { id: 'INV-001231', customer: 'Gupta Electronics', amount: 8900, date: '2024-03-14', status: 'overdue' },
-  { id: 'INV-001230', customer: 'Kumar & Sons', amount: 36500, date: '2024-03-13', status: 'paid' },
+  { id: 'INV-001234', customer: 'Rajesh Enterprises', amount: 15600, date: '2024-03-15', status: 'paid',    payment: 'UPI',  source: 'Web' },
+  { id: 'INV-001233', customer: 'Sharma Trading',     amount: 28400, date: '2024-03-15', status: 'pending', payment: 'Cash', source: 'POS' },
+  { id: 'INV-001232', customer: 'Patel Industries',   amount: 42000, date: '2024-03-14', status: 'paid',    payment: 'Card', source: 'Web' },
+  { id: 'INV-001231', customer: 'Gupta Electronics',  amount: 8900,  date: '2024-03-14', status: 'overdue', payment: 'Bank', source: 'Web' },
+  { id: 'INV-001230', customer: 'Kumar & Sons',       amount: 36500, date: '2024-03-13', status: 'paid',    payment: 'UPI',  source: 'App' },
 ];
 
-const statusColors: Record<string, string> = {
-  paid: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  pending: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  overdue: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+const statusCls: Record<string, string> = {
+  paid:    'bg-green-100 text-green-700',
+  pending: 'bg-yellow-100 text-yellow-700',
+  overdue: 'bg-red-100 text-red-600',
 };
 
 export default function RecentTransactions() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Recent Transactions</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b text-left">
-                <th className="pb-3 text-xs font-medium text-muted-foreground">Invoice</th>
-                <th className="pb-3 text-xs font-medium text-muted-foreground">Customer</th>
-                <th className="pb-3 text-xs font-medium text-muted-foreground">Amount</th>
-                <th className="pb-3 text-xs font-medium text-muted-foreground">Date</th>
-                <th className="pb-3 text-xs font-medium text-muted-foreground">Status</th>
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-gray-100">
+            {['Items', 'Token', 'Date', 'Status', 'Payment', 'Source', 'Action'].map((h) => (
+              <th key={h} className="px-5 py-3 text-left text-[12px] font-semibold text-gray-700">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {transactions.length === 0 ? (
+            <tr>
+              <td colSpan={7} className="px-5 py-12 text-center text-sm text-gray-400">No orders yet</td>
+            </tr>
+          ) : (
+            transactions.map((tx) => (
+              <tr key={tx.id} className="border-b border-gray-50 last:border-0 hover:bg-violet-50/30 transition-colors">
+                <td className="px-5 py-3.5 text-[13px] font-medium text-gray-800">{tx.id}</td>
+                <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.customer}</td>
+                <td className="px-5 py-3.5 text-[13px] text-gray-500">{formatDate(tx.date)}</td>
+                <td className="px-5 py-3.5">
+                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusCls[tx.status]}`}>
+                    {tx.status}
+                  </span>
+                </td>
+                <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.payment}</td>
+                <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.source}</td>
+                <td className="px-5 py-3.5">
+                  <button className="text-[12px] font-semibold text-violet-600 hover:text-violet-800 transition">
+                    View
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {transactions.map((tx) => (
-                <tr key={tx.id} className="border-b last:border-0">
-                  <td className="py-3 text-sm font-medium">{tx.id}</td>
-                  <td className="py-3 text-sm">{tx.customer}</td>
-                  <td className="py-3 text-sm font-semibold">{formatCurrency(tx.amount)}</td>
-                  <td className="py-3 text-sm text-muted-foreground">{formatDate(tx.date)}</td>
-                  <td className="py-3">
-                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusColors[tx.status]}`}>
-                      {tx.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </CardContent>
-    </Card>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }

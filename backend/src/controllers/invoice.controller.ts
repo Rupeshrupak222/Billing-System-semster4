@@ -152,6 +152,15 @@ export class InvoiceController {
       const { id } = req.params;
       const { status } = req.body;
 
+      // Verify ownership before updating
+      const existing = await prisma.invoice.findFirst({
+        where: { id, companyId: req.user!.companyId },
+      });
+
+      if (!existing) {
+        throw new AppError('Invoice not found', 404);
+      }
+
       const invoice = await prisma.invoice.update({
         where: { id },
         data: { status },

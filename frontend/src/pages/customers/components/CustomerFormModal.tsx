@@ -20,7 +20,6 @@ const customerSchema = z.object({
   state:    z.string().optional(),
   pincode:  z.string().optional(),
 });
-
 type CustomerForm = z.infer<typeof customerSchema>;
 
 interface CustomerFormModalProps {
@@ -81,12 +80,12 @@ export default function CustomerFormModal({ customer, onClose, onSaved }: Custom
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Customer Name *</Label>
-              <Input id="name" {...register('name')} placeholder="Full Name" />
-              {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            <div className="space-y-1.5">
+              <Label className={labelCls}>Customer Name *</Label>
+              <Input className={inputCls} {...register('name')} placeholder="Full Name" />
+              {errors.name && <p className="text-[11px] text-red-500">{errors.name.message}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="company">Company Name</Label>
@@ -108,33 +107,33 @@ export default function CustomerFormModal({ customer, onClose, onSaved }: Custom
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="gst">GST Number</Label>
-              <Input id="gst" {...register('gst')} placeholder="29ABCDE1234F1Z5" />
+            <div className="space-y-1.5">
+              <Label className={labelCls}>GST Number</Label>
+              <Input className={inputCls} {...register('gst')} placeholder="29ABCDE1234F1Z5" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="pan">PAN Number</Label>
-              <Input id="pan" {...register('pan')} placeholder="ABCDE1234F" />
+            <div className="space-y-1.5">
+              <Label className={labelCls}>PAN Number</Label>
+              <Input className={inputCls} {...register('pan')} placeholder="ABCDE1234F" />
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="address">Address</Label>
-            <Input id="address" {...register('address')} placeholder="Street Address" />
+          <div className="space-y-1.5">
+            <Label className={labelCls}>Address</Label>
+            <Input className={inputCls} {...register('address')} placeholder="Street Address" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
-              <Input id="city" {...register('city')} placeholder="City" />
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label className={labelCls}>City</Label>
+              <Input className={inputCls} {...register('city')} placeholder="City" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <Input id="state" {...register('state')} placeholder="State" />
+            <div className="space-y-1.5">
+              <Label className={labelCls}>State</Label>
+              <Input className={inputCls} {...register('state')} placeholder="State" />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="pincode">Pincode</Label>
-              <Input id="pincode" {...register('pincode')} placeholder="560001" />
+            <div className="space-y-1.5">
+              <Label className={labelCls}>Pincode</Label>
+              <Input className={inputCls} {...register('pincode')} placeholder="560001" />
             </div>
           </div>
 

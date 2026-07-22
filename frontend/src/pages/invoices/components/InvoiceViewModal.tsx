@@ -142,7 +142,7 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
               </div>
               <table className="w-full mb-8 border-collapse">
                 <thead>
-                  <tr className="bg-[#1e40af] text-white">
+                  <tr className="bg-[#7c3aed] text-white">
                     <th className="px-3 py-2 text-left text-xs font-semibold uppercase">#</th>
                     <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Description</th>
                     <th className="px-3 py-2 text-center text-xs font-semibold uppercase">Qty</th>
@@ -188,7 +188,7 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
                 <p className="text-xs text-gray-400">Thank you for your business!</p>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 mb-8">Authorized Signature</p>
-                  <p className="text-sm font-semibold text-[#1e40af]">Adyapan Technologies</p>
+                  <p className="text-sm font-semibold text-[#7c3aed]">Adyapan Technologies</p>
                 </div>
               </div>
             </div>
@@ -198,3 +198,4 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
     </div>
   );
 }
+

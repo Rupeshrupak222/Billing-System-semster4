@@ -1,94 +1,78 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  Users,
-  Package,
-  FileText,
-  CreditCard,
-  Receipt,
-  BarChart3,
-  Settings,
-  X,
-  GraduationCap,
-  Warehouse,
-  ShoppingCart,
-  UserCog,
-  Shield,
+  LayoutDashboard, Users, Package, FileText, CreditCard,
+  Receipt, BarChart3, Settings, X, GraduationCap,
+  Warehouse, ShoppingCart, UserCog, LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 
-interface AdminSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+interface AdminSidebarProps { isOpen: boolean; onClose: () => void; }
 
 const navItems = [
-  { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/admin/customers', label: 'Customers', icon: Users },
-  { path: '/admin/products', label: 'Products', icon: Package },
-  { path: '/admin/invoices', label: 'Invoices', icon: FileText },
-  { path: '/admin/payments', label: 'Payments', icon: CreditCard },
-  { path: '/admin/expenses', label: 'Expenses', icon: Receipt },
-  { path: '/admin/inventory', label: 'Inventory', icon: Warehouse },
-  { path: '/admin/purchase', label: 'Purchase', icon: ShoppingCart },
+  { path: '/admin/dashboard',      label: 'Dashboard',      icon: LayoutDashboard },
+  { path: '/admin/customers',      label: 'Customers',      icon: Users },
+  { path: '/admin/products',       label: 'Products',       icon: Package },
+  { path: '/admin/invoices',       label: 'Invoices',       icon: FileText },
+  { path: '/admin/payments',       label: 'Payments',       icon: CreditCard },
+  { path: '/admin/expenses',       label: 'Expenses',       icon: Receipt },
+  { path: '/admin/inventory',      label: 'Inventory',      icon: Warehouse },
+  { path: '/admin/purchase',       label: 'Purchase',       icon: ShoppingCart },
   { path: '/admin/school-billing', label: 'School Billing', icon: GraduationCap },
-  { path: '/admin/reports', label: 'Reports', icon: BarChart3 },
-  { path: '/admin/staff', label: 'Staff Management', icon: UserCog },
-  { path: '/admin/settings', label: 'Settings', icon: Settings },
+  { path: '/admin/reports',        label: 'Reports',        icon: BarChart3 },
+  { path: '/admin/staff',          label: 'Staff',          icon: UserCog },
+  { path: '/admin/settings',       label: 'Settings',       icon: Settings },
 ];
 
 export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = () => { logout(); navigate('/login'); };
+
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
-          onClick={onClose}
-        />
-      )}
-      <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 transform bg-slate-900 transition-transform duration-200 ease-in-out md:relative md:translate-x-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        )}
-      >
-        <div className="flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white">
-              <Shield size={16} className="text-slate-900" />
-            </div>
-            <div>
-              <span className="text-lg font-bold text-white">Adyapan</span>
-              <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">
-                ADMIN
-              </span>
-            </div>
+      {isOpen && <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={onClose} />}
+      <aside className={cn(
+        'fixed inset-y-0 left-0 z-50 flex w-52 flex-col border-r-2 border-black/80 backdrop-blur-2xl transition-transform duration-200 md:relative md:translate-x-0',
+        'bg-gradient-to-b from-white/20 via-white/15 to-white/10',
+        isOpen ? 'translate-x-0' : '-translate-x-full',
+        'shadow-[2px_0_15px_rgba(0,0,0,0.3)]'
+      )}>
+        {/* Logo */}
+        <div className="flex h-14 items-center gap-2.5 border-b border-white/20 px-5 backdrop-blur-sm">
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full flex-shrink-0 ring-2 ring-violet-300/50 shadow-lg">
+            <img src="/adyapan-logo.png" alt="Adyapan" className="h-full w-full object-cover" />
           </div>
-          <button onClick={onClose} className="text-white md:hidden">
-            <X size={20} />
+          <span className="text-[13px] font-black tracking-widest text-gray-900">ADYAPAN</span>
+          <button onClick={onClose} className="ml-auto text-gray-400 hover:text-gray-600 transition-colors md:hidden">
+            <X size={15} />
           </button>
         </div>
 
-        <nav className="mt-4 flex flex-col gap-1 px-3">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={onClose}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-white/10 text-white'
-                    : 'text-white/70 hover:bg-white/5 hover:text-white'
-                )
-              }
-            >
-              <item.icon size={18} />
-              {item.label}
+        {/* Nav */}
+        <nav className="flex flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-3">
+          {navItems.map(({ path, label, icon: Icon }) => (
+            <NavLink key={path} to={path} onClick={onClose}
+              className={({ isActive }) => cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200',
+                isActive
+                  ? 'bg-gradient-to-r from-violet-600/80 to-violet-500/60 text-white font-semibold shadow-lg hover:shadow-xl backdrop-blur-sm'
+                  : 'text-gray-700 hover:bg-white/30 hover:text-violet-700 hover:shadow-md backdrop-blur-sm'
+              )}>
+              <Icon size={16} className={undefined} />
+              {label}
             </NavLink>
           ))}
         </nav>
+
+        {/* Logout */}
+        <div className="border-t border-white/20 p-3 backdrop-blur-sm">
+          <button onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium text-gray-600 transition-all duration-200 hover:bg-red-100/40 hover:text-red-600 hover:shadow-md backdrop-blur-sm">
+            <LogOut size={15} />
+            Logout
+          </button>
+        </div>
       </aside>
     </>
   );

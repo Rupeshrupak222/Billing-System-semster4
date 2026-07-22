@@ -3,10 +3,7 @@ import { LayoutDashboard, Users, FileText, Warehouse, UserCircle, LogOut, X, Use
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 
-interface StaffSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+interface StaffSidebarProps { isOpen: boolean; onClose: () => void; }
 
 const navItems = [
   { path: '/staff/dashboard',  label: 'Dashboard',  icon: LayoutDashboard },
@@ -47,8 +44,9 @@ export default function StaffSidebar({ isOpen, onClose }: StaffSidebarProps) {
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="text-white md:hidden">
-            <X size={20} />
+          <span className="text-[13px] font-black tracking-widest text-gray-900">ADYAPAN</span>
+          <button onClick={onClose} className="ml-auto text-gray-400 hover:text-gray-600 transition-colors md:hidden">
+            <X size={15} />
           </button>
         </div>
 

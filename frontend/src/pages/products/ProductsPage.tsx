@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Plus, Search, Download, Grid, List, Edit, Trash2, Loader2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import { productApi } from '@/lib/api';
 import ProductFormModal from './components/ProductFormModal';
@@ -180,14 +180,10 @@ export default function ProductsPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b text-left">
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">Product</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">SKU</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">Category</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">HSN</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">Price</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">Stock</th>
-                    <th className="pb-3 text-xs font-medium text-muted-foreground">Actions</th>
+                  <tr className="border-b border-gray-100 bg-gray-50/60">
+                    {['Product', 'SKU', 'Category', 'HSN', 'Price', 'Stock', 'Actions'].map((h) => (
+                      <th key={h} className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-400">{h}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -214,7 +210,7 @@ export default function ProductsPage() {
                           {product.stock} {product.unit ?? 'units'}
                         </span>
                       </td>
-                      <td className="py-3">
+                      <td className="px-5 py-3.5">
                         <div className="flex gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(product)}>
                             <Edit size={14} />
