@@ -75,10 +75,18 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-gray-500">
-        Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-[#F4620F] hover:underline">Sign in</Link>
-      </p>
+      <div className="mt-5 space-y-2 text-center text-sm text-gray-500">
+        <p>
+          Already have an account?{' '}
+          <Link to="/admin/login" className="font-semibold text-[#F4620F] hover:underline">
+            Admin Login
+          </Link>
+          {' or '}
+          <Link to="/staff/login" className="font-semibold text-[#F4620F] hover:underline">
+            Staff Login
+          </Link>
+        </p>
+      </div>
     </AuthLayout>
   );
 }

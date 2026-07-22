@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AuthLayout } from '@/components/auth/AuthLayout';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { Shield } from 'lucide-react';
 
@@ -42,42 +43,68 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <Card className="border-0 shadow-2xl">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-slate-800 text-white">
-              <Shield size={28} />
+        <Card className="border-0 shadow-2xl bg-white">
+          <CardHeader className="text-center pb-4">
+            <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full overflow-hidden shadow-lg ring-2 ring-orange-200">
+              <img src="/adyapan-logo.png" alt="Adyapan" className="h-full w-full object-cover" />
             </div>
-            <CardTitle className="text-2xl">Admin Panel</CardTitle>
-            <CardDescription>Sign in to Adyapan Admin Dashboard</CardDescription>
+            <h1 className="text-xl font-black tracking-wider text-gray-900 mb-2">ADYAPAN</h1>
+            <CardTitle className="text-xl font-bold text-gray-800">Admin Panel</CardTitle>
+            <CardDescription className="text-gray-600">Sign in to Adyapan Admin Dashboard</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-2">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Admin Email</Label>
-                <Input id="email" type="email" placeholder="admin@example.com" {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                <Label htmlFor="email" className="text-gray-700 font-medium">Admin Email</Label>
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="admin@example.com" 
+                  className="h-11 border-orange-200 bg-orange-50/50 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+                  {...register('email')} 
+                />
+                {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" placeholder="••••••••" {...register('password')} />
-                {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+                <Label htmlFor="password" className="text-gray-700 font-medium">Password</Label>
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="••••••••" 
+                  className="h-11 border-orange-200 bg-orange-50/50 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+                  {...register('password')} 
+                />
+                {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
               </div>
-              <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-700" disabled={isLoading}>
+              <Button 
+                type="submit" 
+                className="w-full h-11 text-white font-semibold shadow-md hover:opacity-90 transition mt-2" 
+                style={{ background: 'linear-gradient(135deg, #FF9800 0%, #F4620F 100%)' }}
+                disabled={isLoading}
+              >
                 {isLoading ? 'Signing in...' : 'Sign In as Admin'}
               </Button>
             </form>
-            <div className="mt-4 text-center text-sm">
-              Not an admin?{' '}
-              <Link to="/staff/login" className="text-adyapan hover:underline font-medium">
-                Staff Login
-              </Link>
+            <div className="mt-5 space-y-2 text-center text-sm text-gray-600">
+              <div>
+                Not an admin?{' '}
+                <Link to="/staff/login" className="text-orange-600 hover:underline font-semibold">
+                  Staff Login
+                </Link>
+              </div>
+              <div>
+                Don't have an account?{' '}
+                <Link to="/admin/register" className="text-orange-600 hover:underline font-semibold">
+                  Create Company Account
+                </Link>
+              </div>
             </div>
           </CardContent>
         </Card>
