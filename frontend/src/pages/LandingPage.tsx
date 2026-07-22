@@ -7,17 +7,9 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="relative min-h-screen overflow-hidden bg-gradient-to-br from-purple-100 via-white to-violet-50"
-      style={{
-        backgroundImage: `url(${authBg})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center center',
-        backgroundRepeat: 'no-repeat',
-      }}
-    >
-      {/* Overlay - light for violet theme */}
-      <div className="absolute inset-0 bg-white/40 backdrop-blur-sm" />
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-purple-100 via-white to-violet-50">
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-white/40" />
 
       {/* Content */}
       <div className="relative z-10">
@@ -101,7 +93,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="hidden lg:flex flex-col gap-8 flex-1"
+            className="hidden lg:flex flex-col gap-8 flex-1 w-full max-w-md"
           >
             {/* Intelligent Finance Assistant */}
             <div className="rounded-3xl bg-white/70 backdrop-blur-xl border border-violet-200 p-8 shadow-2xl">
@@ -141,10 +133,9 @@ export default function LandingPage() {
 
               <div className="space-y-4 text-sm">
                 {[
-                  { inv: 'INV_060066', client: 'Elevato Ventures', amt: '$450.20', date: '10 June, 2026', status: 'Complete' },
-                  { inv: 'INV_060058', client: 'Sterling Capital', amt: '$250.00', date: '09 June, 2026', status: 'In Progress' },
-                  { inv: 'INV_060003', client: 'PrimeLedger', amt: '$305.99', date: '07 June, 2026', status: 'Pending' },
-                  { inv: 'INV_060064', client: 'BluePeak Enterprises', amt: '$150.40', date: '08 June, 2026', status: 'Pending' },
+                  { inv: 'INV_060066', client: 'Elevato Ventures', amt: '$450.20', status: 'Complete' },
+                  { inv: 'INV_060058', client: 'Sterling Capital', amt: '$250.00', status: 'In Progress' },
+                  { inv: 'INV_060003', client: 'PrimeLedger', amt: '$305.99', status: 'Pending' },
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-3 py-3 border-b border-white/20 last:border-0">
                     <input type="checkbox" className="w-4 h-4 rounded" />
