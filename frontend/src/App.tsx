@@ -5,6 +5,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AdminLayout from '@/components/layout/AdminLayout';
 import StaffLayout from '@/components/layout/StaffLayout';
+import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import AdminLoginPage from '@/pages/auth/AdminLoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
@@ -28,6 +29,9 @@ function App() {
     <ThemeProvider defaultTheme="light" storageKey="adyapan-theme">
       <AuthProvider>
         <Routes>
+          {/* Landing page */}
+          <Route path="/" element={<LandingPage />} />
+
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/login/staff" element={<StaffLoginPage />} />
@@ -75,9 +79,8 @@ function App() {
           </Route>
 
           {/* Default redirect */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/dashboard" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Toaster />
       </AuthProvider>
