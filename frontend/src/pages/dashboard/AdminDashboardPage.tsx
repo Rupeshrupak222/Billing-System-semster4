@@ -45,7 +45,7 @@ export default function AdminDashboardPage() {
           <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {stats.slice(0, 4).map((stat) => (
               <motion.div key={stat.title} variants={item}>
-                <Card className="border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
+                <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl hover:shadow-2xl transition-all duration-300 backdrop-blur-xl">
                   <CardContent className="p-4">
                     <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: stat.gradient }}><stat.icon size={16} /></div>
                     <p className="text-lg font-bold text-gray-900">{(stat.title.includes('Sales') || stat.title.includes('Revenue') || stat.title.includes('Outstanding') || stat.title.includes('Expenses')) ? formatCurrency(stat.value) : stat.value.toLocaleString()}</p>
@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
       <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.slice(4).map((stat) => (
           <motion.div key={stat.title} variants={item}>
-            <Card className="border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
+            <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl hover:shadow-2xl transition-all duration-300 backdrop-blur-xl">
               <CardContent className="p-4">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: stat.gradient }}><stat.icon size={16} /></div>
                 <p className="text-lg font-bold text-gray-900">{(stat.title.includes('Expenses') || stat.title.includes('Outstanding')) ? formatCurrency(stat.value) : stat.value.toLocaleString()}</p>
@@ -88,12 +88,12 @@ export default function AdminDashboardPage() {
         ))}
       </motion.div>
 
-      <Card className="border-gray-100 bg-white shadow-sm">
+      <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl">
         <div className="flex items-center justify-between px-5 pb-0 pt-5"><h2 className="text-base font-bold text-gray-900">Recent Orders (0)</h2></div>
-        <div className="mt-3 flex items-center gap-0 border-b border-gray-100 px-5">
+        <div className="mt-3 flex items-center gap-0 border-b border-white/10 px-5">
           {tabs.map((tab) => (
             <button key={tab} onClick={() => setActiveTab(tab)} className={`relative pb-2.5 pr-6 text-[13px] font-semibold transition-colors ${activeTab === tab ? 'text-gray-900' : 'text-gray-400 hover:text-gray-600'}`}>
-              {tab}{activeTab === tab && <span className="absolute bottom-0 left-0 right-6 h-0.5 rounded-full bg-gray-900" />}
+              {tab}{activeTab === tab && <span className="absolute bottom-0 left-0 right-6 h-0.5 rounded-full bg-gradient-to-r from-violet-500 to-transparent" />}
             </button>
           ))}
         </div>

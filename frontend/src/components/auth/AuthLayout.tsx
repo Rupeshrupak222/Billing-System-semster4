@@ -45,8 +45,8 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
               'Multi-role Access Control',
             ].map((f) => (
               <div key={f}
-                className="flex items-center gap-2.5 rounded-xl bg-white/15 px-4 py-2.5 backdrop-blur-sm border border-white/20">
-                <div className="h-2 w-2 rounded-full bg-orange-400 flex-shrink-0" />
+                className="flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-md border border-white/20 hover:bg-white/15 hover:shadow-lg transition-all duration-200 hover:border-white/30">
+                <div className="h-2 w-2 rounded-full bg-orange-400 flex-shrink-0 shadow-lg" />
                 <span className="text-[13px] font-medium text-white">{f}</span>
               </div>
             ))}
@@ -67,14 +67,17 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
 
         {/* Glass-morphism card */}
         <div className="w-full max-w-md rounded-3xl px-9 py-9
-          bg-white/92 backdrop-blur-md
-          shadow-[0_24px_80px_rgba(0,0,0,0.35)]
-          border border-white/70">
-          <header className="mb-7 text-center">
+          bg-white/18 backdrop-blur-2xl
+          shadow-[0_24px_80px_rgba(0,0,0,0.3)]
+          border border-white/25 hover:shadow-[0_24px_120px_rgba(0,0,0,0.4)] transition-all duration-300
+          relative overflow-hidden group">
+          {/* Anime glow effect */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-violet-500/5 pointer-events-none" />
+          <header className="mb-7 text-center relative z-10">
             <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
-            <p className="mt-1.5 text-sm text-gray-500">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-gray-600">{subtitle}</p>
           </header>
-          {children}
+          <div className="relative z-10">{children}</div>
         </div>
 
         {/* Footer */}

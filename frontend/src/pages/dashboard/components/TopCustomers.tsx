@@ -11,15 +11,15 @@ const customers = [
 
 export default function TopCustomers() {
   return (
-    <Card className="h-full border-gray-100 bg-white shadow-sm">
-      <CardHeader className="border-b border-gray-100 px-5 py-4">
+    <Card className="anime-card h-full border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl">
+      <CardHeader className="border-b border-white/10 px-5 py-4">
         <CardTitle className="text-sm font-semibold text-gray-800">Top Customers</CardTitle>
       </CardHeader>
       <CardContent className="p-5">
         <div className="space-y-4">
           {customers.map((customer, index) => (
-            <div key={customer.name} className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-600 text-sm font-bold flex-shrink-0">
+            <div key={customer.name} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors duration-200">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-violet-700 text-white text-sm font-bold flex-shrink-0">
                 {index + 1}
               </div>
               <div className="flex-1 min-w-0">
