@@ -9,14 +9,14 @@ async function main() {
   // Create company
   const company = await prisma.company.create({
     data: {
-      name: 'Adyapan Technologies',
-      email: 'admin@adyapan.com',
-      phone: '9876543210',
-      gst: '29ABCDE1234F1Z5',
-      address: '123 Tech Park',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      pincode: '560001',
+      name: 'Adyapan Edutech Pvt Ltd',
+      email: 'support@adyapan.com',
+      phone: '8179124566',
+      gst: '36ABCDE1234F1Z5',
+      address: 'Sattva Magnus, Sabza Colony, Toli Chowki',
+      city: 'Hyderabad',
+      state: 'Telangana',
+      pincode: '500008',
     },
   });
 
@@ -25,9 +25,9 @@ async function main() {
   await prisma.user.create({
     data: {
       name: 'Admin User',
-      email: 'admin@adyapan.com',
+      email: 'support@adyapan.com',
       password: hashedPassword,
-      phone: '9876543210',
+      phone: '8179124566',
       role: 'OWNER',
       companyId: company.id,
     },
@@ -95,7 +95,7 @@ async function main() {
   });
 
   console.log('✅ Seeding completed!');
-  console.log('📧 Admin Login: admin@adyapan.com / Admin@123');
+  console.log('📧 Admin Login: support@adyapan.com / Admin@123');
   console.log('📧 Staff Login: staff@adyapan.com / Staff@123');
 }
 

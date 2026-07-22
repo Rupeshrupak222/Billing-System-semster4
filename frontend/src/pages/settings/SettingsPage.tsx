@@ -47,35 +47,35 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="companyName">Company Name</Label>
-                <Input id="companyName" defaultValue="Adyapan Technologies" />
+                <Input id="companyName" defaultValue="Adyapan Edutech Pvt Ltd" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="gstNumber">GST Number</Label>
-                <Input id="gstNumber" defaultValue="29ABCDE1234F1Z5" />
+                <Input id="gstNumber" defaultValue="36ABCDE1234F1Z5" />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" defaultValue="+91 9876543210" />
+                <Input id="phone" defaultValue="+91 8179124566" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="companyEmail">Email</Label>
-                <Input id="companyEmail" defaultValue="billing@adyapan.com" />
+                <Input id="companyEmail" defaultValue="support@adyapan.com" />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">Address</Label>
-              <Input id="address" defaultValue="123 Tech Park, Bangalore, Karnataka 560001" />
+              <Input id="address" defaultValue="Sattva Magnus, Sabza Colony, Toli Chowki, Hyderabad, Telangana 500008" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="city">City</Label>
-                <Input id="city" defaultValue="Bangalore" />
+                <Input id="city" defaultValue="Hyderabad" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="state">State</Label>
-                <Input id="state" defaultValue="Karnataka" />
+                <Input id="state" defaultValue="Telangana" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="pincode">Pincode</Label>

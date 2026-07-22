@@ -21,7 +21,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 const ADMIN_ROLES = ['OWNER', 'ADMIN'];
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -38,12 +38,17 @@ export default function LoginPage() {
     try {
       const user = await login(data.email, data.password);
       if (ADMIN_ROLES.includes(user.role)) {
-        toast({ title: 'Welcome!', description: 'Redirecting to admin panel...' });
-        navigate('/admin/dashboard');
-      } else {
-        toast({ title: 'Welcome back!', description: 'Login successful' });
-        navigate('/staff/dashboard');
+        // Admin ne staff login use kiya — block karo
+        toast({
+          title: 'Access Denied',
+          description: 'Admin users must use the Admin Login page.',
+          variant: 'destructive',
+        });
+        logout();
+        return;
       }
+      toast({ title: 'Welcome back!', description: 'Login successful' });
+      navigate('/staff/dashboard');
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Invalid credentials';
       toast({ title: 'Login Failed', description: message, variant: 'destructive' });
