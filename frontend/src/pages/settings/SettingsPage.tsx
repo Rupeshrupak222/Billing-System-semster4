@@ -12,7 +12,7 @@ const tabs = [
   { id: 'security', label: 'Security', icon: Shield },
 ];
 
-const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-violet-400 focus-visible:border-violet-400';
+const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-orange-400 focus-visible:border-orange-400';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState('company');
@@ -28,11 +28,11 @@ export default function SettingsPage() {
         {tabs.map((tab) => (
           <button key={tab.id} onClick={() => setActiveTab(tab.id)}
             className={`relative flex items-center gap-2 pb-2.5 pr-5 text-[13px] font-semibold transition-colors ${
-              activeTab === tab.id ? 'text-violet-700' : 'text-gray-400 hover:text-gray-600'
+              activeTab === tab.id ? 'text-orange-700' : 'text-gray-400 hover:text-gray-600'
             }`}>
             <tab.icon size={14} />
             {tab.label}
-            {activeTab === tab.id && <span className="absolute bottom-0 left-0 right-5 h-0.5 bg-violet-600 rounded-full" />}
+            {activeTab === tab.id && <span className="absolute bottom-0 left-0 right-5 h-0.5 bg-orange-600 rounded-full" />}
           </button>
         ))}
       </div>
@@ -83,7 +83,7 @@ export default function SettingsPage() {
                 <Input id="pincode" defaultValue="560001" />
               </div>
             </div>
-            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
@@ -105,9 +105,9 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-gray-600">Default Terms & Conditions</Label>
-              <textarea className="flex min-h-[80px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" defaultValue="Payment is due within 30 days." />
+              <textarea className="flex min-h-[80px] w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" defaultValue="Payment is due within 30 days." />
             </div>
-            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
@@ -132,7 +132,7 @@ export default function SettingsPage() {
               <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">IFSC Code</Label><Input className={inputCls} placeholder="SBIN0001234" /></div>
               <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Branch</Label><Input className={inputCls} placeholder="Main Branch" /></div>
             </div>
-            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
         </Card>
       )}
@@ -149,7 +149,7 @@ export default function SettingsPage() {
               <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">New Password</Label><Input className={inputCls} type="password" /></div>
               <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Confirm New Password</Label><Input className={inputCls} type="password" /></div>
             </div>
-            <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Update Password</Button>
+            <Button className="h-9 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700"><Save size={14} className="mr-1.5" />Update Password</Button>
           </CardContent>
         </Card>
       )}

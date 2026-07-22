@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Plus, Search, Download, Grid, List, Edit, Trash2, Loader2, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import { productApi } from '@/lib/api';
 import ProductFormModal from './components/ProductFormModal';

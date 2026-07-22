@@ -9,11 +9,11 @@ const monthlySales = [
   { month: 'Apr', sales: 610000 }, { month: 'May', sales: 750000 }, { month: 'Jun', sales: 680000 },
 ];
 const expenseBreakdown = [
-  { name: 'Salary',    value: 180000, color: '#7c3aed' },
-  { name: 'Rent',      value: 25000,  color: '#a78bfa' },
-  { name: 'Marketing', value: 15000,  color: '#c4b5fd' },
-  { name: 'Utilities', value: 11000,  color: '#ddd6fe' },
-  { name: 'Others',    value: 20000,  color: '#ede9fe' },
+  { name: 'Salary',    value: 180000, color: '#f97316' },
+  { name: 'Rent',      value: 25000,  color: '#fb923c' },
+  { name: 'Marketing', value: 15000,  color: '#fdba74' },
+  { name: 'Utilities', value: 11000,  color: '#fed7aa' },
+  { name: 'Others',    value: 20000,  color: '#ffedd5' },
 ];
 const reports = [
   { name: 'Sales Report',       description: 'Detailed sales analysis',          icon: TrendingUp },
@@ -32,7 +32,7 @@ export default function ReportsPage() {
           <h1 className="text-xl font-bold text-gray-900">Reports</h1>
           <p className="text-sm text-gray-500">Business analytics and reports</p>
         </div>
-        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-violet-400 hover:text-violet-600">
+        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-orange-400 hover:text-orange-600">
           <Download size={14} className="mr-1.5" /> Export All
         </Button>
       </div>
@@ -67,7 +67,7 @@ export default function ReportsPage() {
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                   <YAxis tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                  <Bar dataKey="sales" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="sales" fill="#f97316" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -109,8 +109,8 @@ export default function ReportsPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {reports.map((report) => (
               <div key={report.name}
-                className="flex items-center gap-3 rounded-xl border border-gray-100 p-4 cursor-pointer transition-colors hover:border-violet-200 hover:bg-violet-50/40">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 text-violet-600 flex-shrink-0">
+                className="flex items-center gap-3 rounded-xl border border-gray-100 p-4 cursor-pointer transition-colors hover:border-orange-200 hover:bg-orange-50/40">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100 text-orange-600 flex-shrink-0">
                   <report.icon size={16} />
                 </div>
                 <div>

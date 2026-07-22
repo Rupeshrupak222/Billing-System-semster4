@@ -72,7 +72,7 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
           border border-white/25 hover:shadow-[0_24px_120px_rgba(0,0,0,0.4)] transition-all duration-300
           relative overflow-hidden group">
           {/* Anime glow effect */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-violet-500/5 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-orange-500/5 pointer-events-none" />
           <header className="mb-7 text-center relative z-10">
             <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
             <p className="mt-1.5 text-sm text-gray-600">{subtitle}</p>

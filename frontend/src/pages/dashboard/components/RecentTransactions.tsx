@@ -32,7 +32,7 @@ export default function RecentTransactions() {
             </tr>
           ) : (
             transactions.map((tx) => (
-              <tr key={tx.id} className="border-b border-gray-50 last:border-0 hover:bg-violet-50/30 transition-colors">
+              <tr key={tx.id} className="border-b border-gray-50 last:border-0 hover:bg-orange-50/30 transition-colors">
                 <td className="px-5 py-3.5 text-[13px] font-medium text-gray-800">{tx.id}</td>
                 <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.customer}</td>
                 <td className="px-5 py-3.5 text-[13px] text-gray-500">{formatDate(tx.date)}</td>
@@ -44,7 +44,7 @@ export default function RecentTransactions() {
                 <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.payment}</td>
                 <td className="px-5 py-3.5 text-[13px] text-gray-500">{tx.source}</td>
                 <td className="px-5 py-3.5">
-                  <button className="text-[12px] font-semibold text-violet-600 hover:text-violet-800 transition">
+                  <button className="text-[12px] font-semibold text-orange-600 hover:text-orange-800 transition">
                     View
                   </button>
                 </td>

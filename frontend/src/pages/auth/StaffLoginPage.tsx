@@ -3,11 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
-import { UserCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
@@ -44,12 +43,7 @@ export default function StaffLoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
+      <div className="w-full max-w-md">
         <Card className="border-0 shadow-2xl bg-white">
           <CardHeader className="text-center pb-4">
             <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full overflow-hidden shadow-lg ring-2 ring-orange-200">
@@ -74,9 +68,8 @@ export default function StaffLoginPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-gray-700 font-medium">Password</Label>
-                <Input 
+                <PasswordInput 
                   id="password" 
-                  type="password" 
                   placeholder="••••••••" 
                   className="h-11 border-orange-200 bg-orange-50/50 focus-visible:ring-orange-500 focus-visible:border-orange-500"
                   {...register('password')} 
@@ -108,7 +101,7 @@ export default function StaffLoginPage() {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 }
