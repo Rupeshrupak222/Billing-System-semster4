@@ -9,30 +9,35 @@ const portals = [
 ];
 
 export default function LoginPage() {
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
     <AuthLayout title="Welcome Back" subtitle="Choose your portal to sign in">
 
-      {/* ── Portal cards ── */}
-      <div className="flex flex-col gap-3">
-        {portals.map((p, i) => (
-          <motion.button
-            key={p.role}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08 }}
-            onClick={() => navigate(p.path)}
-            className="group flex items-center gap-4 rounded-2xl border border-orange-100 px-4 py-4 text-left transition-all duration-200 hover:border-[#F4620F]/40 hover:shadow-md active:scale-[0.99]"
-            style={{ background: '#FFF5EE' }}
-          >
-            {/* Icon box */}
-            <div
-              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl text-white"
-              style={{ background: '#F4620F' }}
-            >
-              <p.icon size={20} strokeWidth={1.8} />
-            </div>
+  const onSubmit = async (data: LoginForm) => {
+    setIsLoading(true);
+    try {
+      const user = await login(data.email, data.password);
+      if (ADMIN_ROLES.includes(user.role)) {
+        // Admin ne staff login use kiya — block karo
+        toast({
+          title: 'Access Denied',
+          description: 'Admin users must use the Admin Login page.',
+          variant: 'destructive',
+        });
+        logout();
+        return;
+      }
+      toast({ title: 'Welcome back!', description: 'Login successful' });
+      navigate('/staff/dashboard');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Invalid credentials';
+      toast({ title: 'Login Failed', description: message, variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
             {/* Label */}
             <div className="flex-1 text-left">

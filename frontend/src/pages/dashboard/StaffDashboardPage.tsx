@@ -1,90 +1,149 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, IndianRupee, Package, ArrowUpRight, ArrowDownRight, Plus, CalendarDays } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { formatCurrency } from '@/lib/utils';
+import { FileText, IndianRupee, Package, Users, Loader2, UserCheck, TrendingUp, Clock } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatCurrency, formatDate } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
-import RecentTransactions from './components/RecentTransactions';
+import { customerApi, invoiceApi, productApi } from '@/lib/api';
 
-const stats = [
-  { title: "Today's Sales",    value: 45200, change: '+12.5%', trend: 'up',   icon: IndianRupee, gradient: 'linear-gradient(135deg,#7c3aed,#a78bfa)' },
-  { title: 'My Invoices',      value: 28,    change: '+3',     trend: 'up',   icon: FileText,    gradient: 'linear-gradient(135deg,#8b5cf6,#6d28d9)' },
-  { title: 'Products',         value: 856,   change: '+2.1%',  trend: 'up',   icon: Package,     gradient: 'linear-gradient(135deg,#06b6d4,#0891b2)' },
-];
-const tabs = ['Your Orders', 'Invoices', 'Payments'];
-const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.07 } } };
-const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
+interface StatCard { title: string; value: string; sub?: string; icon: React.ElementType; color: string; }
 
 export default function StaffDashboardPage() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('Your Orders');
-  const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const [stats, setStats] = useState<StatCard[]>([]);
+  const [recentInvoices, setRecentInvoices] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.allSettled([
+      customerApi.getAll({ limit: '1' }),
+      invoiceApi.getAll(),
+      productApi.getAll({ limit: '200' }),
+    ]).then(([custRes, invRes, prodRes]) => {
+      const customers = custRes.status === 'fulfilled' ? (custRes.value.data?.pagination?.total ?? 0) : 0;
+      const invoices  = invRes.status  === 'fulfilled' ? (invRes.value.data?.data  ?? invRes.value.data  ?? []) : [];
+      const products  = prodRes.status === 'fulfilled' ? (prodRes.value.data?.data ?? prodRes.value.data ?? []) : [];
+
+      const invArray   = Array.isArray(invoices) ? invoices : [];
+      const prodArray  = Array.isArray(products) ? products : [];
+      const pending    = invArray.filter((i: any) => i.status === 'PENDING' || i.status === 'PARTIAL').length;
+      const todaySales = invArray
+        .filter((i: any) => new Date(i.createdAt).toDateString() === new Date().toDateString())
+        .reduce((s: number, i: any) => s + (i.total ?? 0), 0);
+      const lowStock   = prodArray.filter((p: any) => p.stock <= p.lowStockThreshold).length;
+
+      setStats([
+        { title: "Today's Sales",     value: formatCurrency(todaySales), icon: IndianRupee, color: 'bg-green-500',   sub: 'Invoices created today' },
+        { title: 'Pending Invoices',  value: String(pending),            icon: Clock,       color: 'bg-orange-500',  sub: 'Awaiting payment' },
+        { title: 'Total Customers',   value: String(customers),          icon: Users,       color: 'bg-purple-500',  sub: 'In your database' },
+        { title: 'Low Stock Items',   value: String(lowStock),           icon: Package,     color: lowStock > 0 ? 'bg-red-500' : 'bg-cyan-500', sub: 'Need restocking' },
+      ]);
+
+      setRecentInvoices(invArray.slice(0, 5));
+    }).finally(() => setLoading(false));
+  }, []);
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col lg:flex-row lg:items-start gap-5">
-        <div className="flex-1 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
-              <p className="text-sm text-gray-500">Welcome, <span className="font-semibold text-violet-600">{user?.name}</span>!</p>
-            </div>
-            <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[13px] text-gray-600 shadow-sm">
-              <CalendarDays size={14} className="text-violet-500" />
-              {today}
-            </div>
+    <div className="space-y-6">
+      {/* Welcome card */}
+      <div className="rounded-xl bg-gradient-to-r from-adyapan to-adyapan-600 p-6 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
+            <UserCheck size={24} />
           </div>
-
-          <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {stats.map((s) => (
-              <motion.div key={s.title} variants={item}>
-                <Card className="border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: s.gradient }}>
-                      <s.icon size={16} />
-                    </div>
-                    <p className="text-lg font-bold text-gray-900">
-                      {s.title.includes('Sales') ? formatCurrency(s.value) : s.value.toLocaleString()}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-gray-400">{s.title}</p>
-                    <div className="mt-1 flex items-center gap-0.5">
-                      {s.trend === 'up' ? <ArrowUpRight className="h-3 w-3 text-green-500" /> : <ArrowDownRight className="h-3 w-3 text-red-400" />}
-                      <span className={`text-[11px] font-semibold ${s.trend === 'up' ? 'text-green-500' : 'text-red-400'}`}>{s.change}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
+          <div>
+            <p className="text-white/80 text-sm">{greeting},</p>
+            <h1 className="text-2xl font-bold">{user?.name ?? 'Staff Member'}</h1>
+            <p className="text-white/70 text-xs mt-0.5 capitalize">Role: {user?.role?.toLowerCase()} · {formatDate(new Date().toISOString())}</p>
+          </div>
         </div>
-
-        {/* Quick Billing card */}
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-          className="relative w-full lg:w-64 rounded-2xl p-6 text-white flex-shrink-0 overflow-hidden"
-          style={{ background: 'linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%)' }}>
-          <p className="text-base font-bold">Quick Billing</p>
-          <p className="mt-2 text-[13px] leading-5 text-violet-200">Create invoices and collect payments instantly.</p>
-          <button className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-[13px] font-bold text-violet-700 hover:bg-violet-50 transition">
-            <Plus size={15} /> Create New Bill
-          </button>
-        </motion.div>
       </div>
 
-      <Card className="border-gray-100 bg-white shadow-sm">
-        <div className="flex items-center justify-between px-5 pt-5 pb-0">
-          <h2 className="text-base font-bold text-gray-900">Recent Orders</h2>
+      {/* Stat cards */}
+      {loading ? (
+        <div className="flex items-center justify-center py-10 gap-2 text-muted-foreground">
+          <Loader2 size={18} className="animate-spin" /> Loading dashboard…
         </div>
-        <div className="flex items-center gap-0 border-b border-gray-100 px-5 mt-3">
-          {tabs.map((tab) => (
-            <button key={tab} onClick={() => setActiveTab(tab)}
-              className={`relative pb-2.5 pr-6 text-[13px] font-semibold transition-colors ${activeTab === tab ? 'text-gray-900' : 'text-gray-400 hover:text-gray-600'}`}>
-              {tab}
-              {activeTab === tab && <span className="absolute bottom-0 left-0 right-6 h-0.5 rounded-full bg-gray-900" />}
-            </button>
+      ) : (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {stats.map((stat, i) => (
+            <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
+              <Card className="hover:shadow-md transition-shadow">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground font-medium">{stat.title}</p>
+                      <p className="text-2xl font-bold mt-1">{stat.value}</p>
+                      {stat.sub && <p className="text-xs text-muted-foreground mt-0.5">{stat.sub}</p>}
+                    </div>
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${stat.color} text-white`}>
+                      <stat.icon size={20} />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
-        </div>
-        <RecentTransactions />
+        </motion.div>
+      )}
+
+      {/* Recent invoices */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <FileText size={16} /> Recent Invoices
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex justify-center py-8 text-muted-foreground gap-2">
+              <Loader2 size={16} className="animate-spin" /> Loading…
+            </div>
+          ) : recentInvoices.length === 0 ? (
+            <div className="py-8 text-center text-sm text-muted-foreground">No invoices yet.</div>
+          ) : (
+            <div className="space-y-3">
+              {recentInvoices.map((inv) => (
+                <div key={inv.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                  <div>
+                    <p className="text-sm font-medium font-mono">{inv.invoiceNumber}</p>
+                    <p className="text-xs text-muted-foreground">{inv.customer?.name ?? '—'} · {formatDate(inv.createdAt)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-semibold">{formatCurrency(inv.total)}</p>
+                    <span className={`text-xs font-medium capitalize ${
+                      inv.status === 'PAID'    ? 'text-green-600' :
+                      inv.status === 'OVERDUE' ? 'text-red-500'   : 'text-orange-500'
+                    }`}>{inv.status.toLowerCase()}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
       </Card>
+
+      {/* Quick links */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: 'Create Invoice',   href: '/staff/invoices',  icon: FileText,    color: 'bg-adyapan' },
+          { label: 'Add Customer',     href: '/staff/customers', icon: Users,       color: 'bg-purple-500' },
+          { label: 'Check Inventory',  href: '/staff/inventory', icon: TrendingUp,  color: 'bg-cyan-500' },
+        ].map((link) => (
+          <a key={link.label} href={link.href}
+            className={`flex items-center gap-3 rounded-lg ${link.color} px-4 py-3 text-white hover:opacity-90 transition-opacity`}>
+            <link.icon size={18} />
+            <span className="text-sm font-medium">{link.label}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

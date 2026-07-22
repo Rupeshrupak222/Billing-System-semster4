@@ -1,62 +1,192 @@
-import { Bell, Menu, Moon, Search, Sun } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, Bell, Moon, Sun, LogOut, Package, CreditCard, FileText, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/components/theme-provider';
+import { Button } from '@/components/ui/button';
+import { productApi, invoiceApi, paymentApi } from '@/lib/api';
+import { formatCurrency, formatDate } from '@/lib/utils';
 
 interface HeaderProps { onMenuClick: () => void; }
+
+interface Notification {
+  id: string;
+  type: 'low_stock' | 'invoice' | 'payment';
+  title: string;
+  body: string;
+  time: string;
+  read: boolean;
+}
 
 export default function Header({ onMenuClick }: HeaderProps) {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
+
+  const [open, setOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  // Close panel on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  // Load notifications from real data
+  useEffect(() => {
+    const notes: Notification[] = [];
+    Promise.allSettled([
+      productApi.getAll({ limit: '200' }),
+      invoiceApi.getAll(),
+      paymentApi.getAll({ limit: '5' }),
+    ]).then(([prodRes, invRes, payRes]) => {
+      if (prodRes.status === 'fulfilled') {
+        const products = prodRes.value.data?.data ?? prodRes.value.data ?? [];
+        (Array.isArray(products) ? products : [])
+          .filter((p: any) => p.stock <= p.lowStockThreshold)
+          .slice(0, 5)
+          .forEach((p: any) => {
+            notes.push({ id: 'ls-' + p.id, type: 'low_stock', title: 'Low Stock Alert',
+              body: p.name + ' has only ' + p.stock + ' ' + (p.unit ?? 'units') + ' left', time: 'Now', read: false });
+          });
+      }
+      if (invRes.status === 'fulfilled') {
+        const invoices = invRes.value.data?.data ?? invRes.value.data ?? [];
+        (Array.isArray(invoices) ? invoices : [])
+          .filter((inv: any) => inv.status === 'PENDING' || inv.status === 'OVERDUE')
+          .slice(0, 3)
+          .forEach((inv: any) => {
+            notes.push({ id: 'inv-' + inv.id, type: 'invoice',
+              title: inv.status === 'OVERDUE' ? 'Overdue Invoice' : 'Pending Invoice',
+              body: inv.invoiceNumber + ' · ' + inv.customer?.name + ' · ' + formatCurrency(inv.total),
+              time: formatDate(inv.createdAt), read: false });
+          });
+      }
+      if (payRes.status === 'fulfilled') {
+        const payments = payRes.value.data?.data ?? payRes.value.data ?? [];
+        (Array.isArray(payments) ? payments : []).slice(0, 3).forEach((p: any) => {
+          notes.push({ id: 'pay-' + p.id, type: 'payment', title: 'Payment Received',
+            body: formatCurrency(p.amount) + ' via ' + p.method + (p.customer?.name ? ' from ' + p.customer.name : ''),
+            time: formatDate(p.createdAt), read: false });
+        });
+      }
+      setNotifications(notes);
+    });
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
+  const markAllRead = () => setReadIds(new Set(notifications.map((n) => n.id)));
+  const markRead    = (id: string) => setReadIds((prev) => new Set([...prev, id]));
+
+  const ICONS = {
+    low_stock: <Package  size={14} className="text-orange-500" />,
+    invoice:   <FileText size={14} className="text-blue-500" />,
+    payment:   <CreditCard size={14} className="text-green-500" />,
+  };
 
   return (
-    <header className="flex h-14 flex-shrink-0 items-center gap-3 border-b border-white/20 bg-gradient-to-r from-white/15 via-white/12 to-white/8 backdrop-blur-2xl px-4 md:px-5 shadow-lg">
-      <button onClick={onMenuClick} className="rounded-lg p-1.5 text-gray-400 hover:bg-white/20 transition-colors md:hidden">
-        <Menu size={18} />
-      </button>
+    <header className="flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
+      <div className="flex items-center gap-3">
+        <button onClick={onMenuClick} className="md:hidden">
+          <Menu size={20} />
+        </button>
+        <h2 className="text-lg font-semibold text-foreground">Adyapan Billing System</h2>
+      </div>
 
-      {/* Left: logo + greeting */}
-      <div className="hidden md:flex items-center gap-3 min-w-0 mr-2">
-        <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full ring-2 ring-violet-300/50 flex-shrink-0 shadow-md">
-          <img src="/adyapan-logo.png" alt="Adyapan" className="h-full w-full object-cover" />
+      <div className="flex items-center gap-2">
+        {/* Theme toggle */}
+        <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </Button>
+
+        {/* Notification bell */}
+        <div className="relative" ref={panelRef}>
+          <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen((p) => !p)}>
+            <Bell size={18} />
+            {unreadCount > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </Button>
+
+          {open && (
+            <div className="absolute right-0 top-12 z-50 w-80 rounded-lg border bg-background shadow-xl">
+              <div className="flex items-center justify-between px-4 py-3 border-b">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-semibold">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-600">{unreadCount} new</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1">
+                  {unreadCount > 0 && (
+                    <button onClick={markAllRead} className="text-xs text-adyapan hover:underline">Mark all read</button>
+                  )}
+                  <button onClick={() => setOpen(false)} className="ml-2 text-muted-foreground hover:text-foreground">
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-muted-foreground gap-2">
+                    <Bell size={28} className="opacity-30" />
+                    <p className="text-xs">No notifications</p>
+                  </div>
+                ) : (
+                  notifications.map((n) => {
+                    const isRead = readIds.has(n.id);
+                    return (
+                      <div key={n.id} onClick={() => markRead(n.id)}
+                        className={`flex gap-3 px-4 py-3 border-b last:border-0 cursor-pointer hover:bg-muted/50 transition-colors ${isRead ? 'opacity-60' : ''}`}>
+                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
+                          {ICONS[n.type]}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-semibold truncate">{n.title}</p>
+                            {!isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{n.body}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1">{n.time}</p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
         </div>
-        <span className="text-[13px] font-semibold text-gray-700">
-          Hi, <span className="text-gray-900">{user?.name}</span>
-        </span>
-      </div>
 
-      {/* Search */}
-      <div className="relative flex-1 max-w-xs">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search..."
-          className="h-9 w-full rounded-xl border border-white/30 bg-white/20 pl-9 pr-4 text-[13px] text-gray-700 placeholder-gray-400 outline-none focus:border-violet-400/50 focus:bg-white/40 focus:ring-2 focus:ring-violet-200/50 transition backdrop-blur-md hover:bg-white/25"
-        />
-      </div>
-
-      <div className="ml-auto flex items-center gap-1">
-        {/* Theme */}
-        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="rounded-lg p-2 text-gray-600 hover:bg-white/30 hover:shadow-md transition-all backdrop-blur-sm">
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-
-        {/* Notifications */}
-        <button className="relative rounded-lg p-2 text-gray-600 hover:bg-white/30 hover:shadow-md transition-all backdrop-blur-sm">
-          <Bell size={16} />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gradient-to-br from-violet-500 to-violet-600 shadow-lg" />
-        </button>
-
-        {/* Avatar */}
-        <div className="ml-1 flex items-center gap-2 pl-2 border-l border-white/20">
-          <div className="hidden text-right sm:block">
-            <p className="text-[12px] font-semibold leading-tight text-gray-800">{user?.name}</p>
-            <p className="text-[11px] capitalize text-violet-600 font-medium">{user?.role?.toLowerCase()}</p>
+        {/* User info */}
+        <div className="flex items-center gap-2 ml-2">
+          <div className="hidden sm:block text-right">
+            <p className="text-sm font-medium">{user?.name}</p>
+            <p className="text-xs text-muted-foreground capitalize">{user?.role?.toLowerCase()}</p>
           </div>
           <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white bg-gradient-to-br from-violet-500 to-violet-700 shadow-lg">
             {user?.name?.charAt(0).toUpperCase()}
           </div>
         </div>
+
+        <Button variant="ghost" size="icon" onClick={handleLogout}>
+          <LogOut size={18} />
+        </Button>
       </div>
     </header>
   );

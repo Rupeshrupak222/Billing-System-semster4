@@ -2,68 +2,81 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { X } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/hooks/use-toast';
-import api from '@/lib/api';
+import { customerApi } from '@/lib/api';
 
 const customerSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  company: z.string().optional(),
-  email: z.string().email('Invalid email').optional().or(z.literal('')),
-  phone: z.string().min(10, 'Phone must be 10 digits'),
-  gst: z.string().optional(), pan: z.string().optional(),
-  address: z.string().optional(), city: z.string().optional(),
-  state: z.string().optional(), pincode: z.string().optional(),
+  name:     z.string().min(2, 'Name is required'),
+  company:  z.string().optional(),
+  email:    z.string().email('Invalid email').optional().or(z.literal('')),
+  phone:    z.string().min(10, 'Phone must be at least 10 digits'),
+  gst:      z.string().optional(),
+  pan:      z.string().optional(),
+  address:  z.string().optional(),
+  city:     z.string().optional(),
+  state:    z.string().optional(),
+  pincode:  z.string().optional(),
 });
 type CustomerForm = z.infer<typeof customerSchema>;
 
 interface CustomerFormModalProps {
-  customer?: { id: string; name: string; company: string; email: string; phone: string; gst: string; } | null;
+  customer?: {
+    id: string;
+    name: string;
+    company?: string;
+    email?: string;
+    phone?: string;
+    gst?: string;
+  } | null;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSaved: () => void;
 }
 
-const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-violet-400 focus-visible:border-violet-400 text-sm';
-const labelCls = 'text-xs font-medium text-gray-600';
+export default function CustomerFormModal({ customer, onClose, onSaved }: CustomerFormModalProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-export default function CustomerFormModal({ customer, onClose, onSuccess }: CustomerFormModalProps) {
-  const [isLoading, setIsLoading] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<CustomerForm>({
     resolver: zodResolver(customerSchema),
-    defaultValues: customer ? { name: customer.name, company: customer.company, email: customer.email, phone: customer.phone, gst: customer.gst } : {},
+    defaultValues: customer ? {
+      name:    customer.name,
+      company: customer.company ?? '',
+      email:   customer.email   ?? '',
+      phone:   customer.phone   ?? '',
+      gst:     customer.gst     ?? '',
+    } : {},
   });
 
   const onSubmit = async (data: CustomerForm) => {
-    setIsLoading(true);
+    setError('');
     try {
+      setSubmitting(true);
       if (customer) {
-        await api.put(`/customers/${customer.id}`, data);
-        toast({ title: 'Customer updated successfully' });
+        await customerApi.update(customer.id, data);
       } else {
-        await api.post('/customers', data);
-        toast({ title: 'Customer created successfully' });
+        await customerApi.create(data);
       }
-      onSuccess?.();
+      onSaved();
       onClose();
-    } catch (error: unknown) {
-      toast({ title: 'Error', description: error instanceof Error ? error.message : 'Something went wrong', variant: 'destructive' });
-    } finally { setIsLoading(false); }
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? 'Failed to save customer. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl bg-white mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-          <div>
-            <h2 className="text-base font-bold text-gray-900">{customer ? 'Edit Customer' : 'Add New Customer'}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{customer ? 'Update customer details' : 'Fill in the details below'}</p>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 transition">
-            <X size={16} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="w-full max-w-lg rounded-lg bg-background p-6 shadow-xl mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold">
+            {customer ? 'Edit Customer' : 'Add New Customer'}
+          </h2>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+            <X size={20} />
           </button>
         </div>
 
@@ -74,22 +87,22 @@ export default function CustomerFormModal({ customer, onClose, onSuccess }: Cust
               <Input className={inputCls} {...register('name')} placeholder="Full Name" />
               {errors.name && <p className="text-[11px] text-red-500">{errors.name.message}</p>}
             </div>
-            <div className="space-y-1.5">
-              <Label className={labelCls}>Company Name</Label>
-              <Input className={inputCls} {...register('company')} placeholder="Company" />
+            <div className="space-y-2">
+              <Label htmlFor="company">Company Name</Label>
+              <Input id="company" {...register('company')} placeholder="Company" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className={labelCls}>Email</Label>
-              <Input className={inputCls} type="email" {...register('email')} placeholder="email@example.com" />
-              {errors.email && <p className="text-[11px] text-red-500">{errors.email.message}</p>}
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" {...register('email')} placeholder="email@example.com" />
+              {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
             </div>
-            <div className="space-y-1.5">
-              <Label className={labelCls}>Phone *</Label>
-              <Input className={inputCls} {...register('phone')} placeholder="+91 9876543210" />
-              {errors.phone && <p className="text-[11px] text-red-500">{errors.phone.message}</p>}
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone *</Label>
+              <Input id="phone" {...register('phone')} placeholder="9876543210" />
+              {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
             </div>
           </div>
 
@@ -124,14 +137,18 @@ export default function CustomerFormModal({ customer, onClose, onSuccess }: Cust
             </div>
           </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}
-              className="flex-1 border-gray-200 text-gray-600 hover:border-violet-400 hover:text-violet-600">
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">{error}</p>
+          )}
+
+          <div className="flex gap-3 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading}
-              className="flex-1 text-white font-semibold bg-violet-600 hover:bg-violet-700">
-              {isLoading ? 'Saving…' : customer ? 'Update Customer' : 'Create Customer'}
+            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600" disabled={submitting}>
+              {submitting
+                ? <><Loader2 size={14} className="mr-2 animate-spin" />Saving…</>
+                : customer ? 'Update Customer' : 'Create Customer'}
             </Button>
           </div>
         </form>

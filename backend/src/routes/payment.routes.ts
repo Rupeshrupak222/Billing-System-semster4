@@ -10,5 +10,6 @@ router.use(authenticate);
 router.get('/', controller.getAll);
 router.get('/:id', controller.getById);
 router.post('/', controller.create);
+router.delete('/:id', controller.delete);
 
 export { router as paymentRoutes };

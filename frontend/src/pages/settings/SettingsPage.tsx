@@ -45,18 +45,43 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4 p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Company Name</Label><Input className={inputCls} defaultValue="Adyapan Technologies" /></div>
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">GST Number</Label><Input className={inputCls} defaultValue="29ABCDE1234F1Z5" /></div>
+              <div className="space-y-2">
+                <Label htmlFor="companyName">Company Name</Label>
+                <Input id="companyName" defaultValue="Adyapan Edutech Pvt Ltd" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gstNumber">GST Number</Label>
+                <Input id="gstNumber" defaultValue="36ABCDE1234F1Z5" />
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Phone</Label><Input className={inputCls} defaultValue="+91 9876543210" /></div>
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Email</Label><Input className={inputCls} defaultValue="billing@adyapan.com" /></div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" defaultValue="+91 8179124566" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="companyEmail">Email</Label>
+                <Input id="companyEmail" defaultValue="support@adyapan.com" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="address">Address</Label>
+              <Input id="address" defaultValue="Sattva Magnus, Sabza Colony, Toli Chowki, Hyderabad, Telangana 500008" />
             </div>
             <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Address</Label><Input className={inputCls} defaultValue="123 Tech Park, Bangalore, Karnataka 560001" /></div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">City</Label><Input className={inputCls} defaultValue="Bangalore" /></div>
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">State</Label><Input className={inputCls} defaultValue="Karnataka" /></div>
-              <div className="space-y-1.5"><Label className="text-xs font-medium text-gray-600">Pincode</Label><Input className={inputCls} defaultValue="560001" /></div>
+              <div className="space-y-2">
+                <Label htmlFor="city">City</Label>
+                <Input id="city" defaultValue="Hyderabad" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="state">State</Label>
+                <Input id="state" defaultValue="Telangana" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pincode">Pincode</Label>
+                <Input id="pincode" defaultValue="560001" />
+              </div>
             </div>
             <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Save size={14} className="mr-1.5" />Save Changes</Button>
           </CardContent>
