@@ -1,22 +1,24 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { X } from 'lucide-react';
+import { X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { customerApi } from '@/lib/api';
 
 const customerSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  company: z.string().min(2, 'Company name is required'),
-  email: z.string().email('Invalid email'),
-  phone: z.string().min(10, 'Phone must be 10 digits'),
-  gst: z.string().optional(),
-  pan: z.string().optional(),
-  address: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  pincode: z.string().optional(),
+  name:     z.string().min(2, 'Name is required'),
+  company:  z.string().optional(),
+  email:    z.string().email('Invalid email').optional().or(z.literal('')),
+  phone:    z.string().min(10, 'Phone must be at least 10 digits'),
+  gst:      z.string().optional(),
+  pan:      z.string().optional(),
+  address:  z.string().optional(),
+  city:     z.string().optional(),
+  state:    z.string().optional(),
+  pincode:  z.string().optional(),
 });
 
 type CustomerForm = z.infer<typeof customerSchema>;
@@ -25,35 +27,46 @@ interface CustomerFormModalProps {
   customer?: {
     id: string;
     name: string;
-    company: string;
-    email: string;
-    phone: string;
-    gst: string;
+    company?: string;
+    email?: string;
+    phone?: string;
+    gst?: string;
   } | null;
   onClose: () => void;
+  onSaved: () => void;
 }
 
-export default function CustomerFormModal({ customer, onClose }: CustomerFormModalProps) {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<CustomerForm>({
+export default function CustomerFormModal({ customer, onClose, onSaved }: CustomerFormModalProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const { register, handleSubmit, formState: { errors } } = useForm<CustomerForm>({
     resolver: zodResolver(customerSchema),
-    defaultValues: customer
-      ? {
-          name: customer.name,
-          company: customer.company,
-          email: customer.email,
-          phone: customer.phone,
-          gst: customer.gst,
-        }
-      : {},
+    defaultValues: customer ? {
+      name:    customer.name,
+      company: customer.company ?? '',
+      email:   customer.email   ?? '',
+      phone:   customer.phone   ?? '',
+      gst:     customer.gst     ?? '',
+    } : {},
   });
 
-  const onSubmit = (data: CustomerForm) => {
-    console.log('Customer data:', data);
-    onClose();
+  const onSubmit = async (data: CustomerForm) => {
+    setError('');
+    try {
+      setSubmitting(true);
+      if (customer) {
+        await customerApi.update(customer.id, data);
+      } else {
+        await customerApi.create(data);
+      }
+      onSaved();
+      onClose();
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? 'Failed to save customer. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -63,7 +76,7 @@ export default function CustomerFormModal({ customer, onClose }: CustomerFormMod
           <h2 className="text-lg font-semibold">
             {customer ? 'Edit Customer' : 'Add New Customer'}
           </h2>
-          <button onClick={onClose}>
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
             <X size={20} />
           </button>
         </div>
@@ -76,21 +89,20 @@ export default function CustomerFormModal({ customer, onClose }: CustomerFormMod
               {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="company">Company Name *</Label>
+              <Label htmlFor="company">Company Name</Label>
               <Input id="company" {...register('company')} placeholder="Company" />
-              {errors.company && <p className="text-xs text-destructive">{errors.company.message}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" {...register('email')} placeholder="email@example.com" />
               {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone *</Label>
-              <Input id="phone" {...register('phone')} placeholder="+91 9876543210" />
+              <Input id="phone" {...register('phone')} placeholder="9876543210" />
               {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
             </div>
           </div>
@@ -126,12 +138,18 @@ export default function CustomerFormModal({ customer, onClose }: CustomerFormMod
             </div>
           </div>
 
+          {error && (
+            <p className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">{error}</p>
+          )}
+
           <div className="flex gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600">
-              {customer ? 'Update' : 'Create'} Customer
+            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600" disabled={submitting}>
+              {submitting
+                ? <><Loader2 size={14} className="mr-2 animate-spin" />Saving…</>
+                : customer ? 'Update Customer' : 'Create Customer'}
             </Button>
           </div>
         </form>

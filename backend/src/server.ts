@@ -14,6 +14,7 @@ import { paymentRoutes } from './routes/payment.routes';
 import { expenseRoutes } from './routes/expense.routes';
 import { reportRoutes } from './routes/report.routes';
 import { settingsRoutes } from './routes/settings.routes';
+import { purchaseRoutes } from './routes/purchase.routes';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -51,6 +52,7 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/purchases', purchaseRoutes);
 
 // Error handler
 app.use(errorHandler);

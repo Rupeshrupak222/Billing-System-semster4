@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import argon2 from 'argon2';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -25,7 +25,7 @@ async function main() {
     return;
   }
 
-  const staffPassword = await argon2.hash('Staff@123');
+  const staffPassword = await bcrypt.hash('Staff@123', 12);
   await prisma.user.create({
     data: {
       name: 'Staff User',

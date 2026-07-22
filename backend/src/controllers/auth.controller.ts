@@ -23,14 +23,24 @@ export class AuthController {
     try {
       const { email, password } = req.body;
       const result = await authService.login(email, password);
+      res.json({ success: true, ...result });
+    } catch (error) { next(error); }
+  }
 
-      res.json({
-        success: true,
-        ...result,
-      });
-    } catch (error) {
-      next(error);
-    }
+  async loginAsAdmin(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { email, password } = req.body;
+      const result = await authService.loginAsAdmin(email, password);
+      res.json({ success: true, ...result });
+    } catch (error) { next(error); }
+  }
+
+  async loginAsStaff(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { email, password } = req.body;
+      const result = await authService.loginAsStaff(email, password);
+      res.json({ success: true, ...result });
+    } catch (error) { next(error); }
   }
 
   async refreshToken(req: Request, res: Response, next: NextFunction) {
