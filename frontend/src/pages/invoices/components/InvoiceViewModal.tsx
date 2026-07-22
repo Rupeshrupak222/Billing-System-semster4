@@ -22,24 +22,11 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Segoe UI',sans-serif;padding:20px;color:#1f2937}
         .wrap{max-width:800px;margin:0 auto;border:1px solid #e5e7eb;padding:40px}
-        .hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;border-bottom:3px solid #1e40af;padding-bottom:20px}
-        .co{font-size:22px;font-weight:700;color:#1e40af}
-        .sub{font-size:12px;color:#6b7280;margin-top:4px}
-        .inv-ttl{font-size:26px;font-weight:700;color:#1e40af;text-align:right}
-        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-bottom:30px}
-        .sec h4{font-size:11px;text-transform:uppercase;color:#6b7280;margin-bottom:6px;font-weight:600}
-        .sec p{font-size:13px;line-height:1.6}
         table{width:100%;border-collapse:collapse;margin-bottom:30px}
         thead tr{background:#1e40af;color:#fff}
         th{padding:10px 12px;text-align:left;font-size:11px;text-transform:uppercase}
         td{padding:10px 12px;border-bottom:1px solid #e5e7eb;font-size:13px}
         tr:nth-child(even) td{background:#f9fafb}
-        .totals{display:flex;justify-content:flex-end}
-        .tot-wrap{width:280px}
-        .tot-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
-        .tot-final{font-weight:700;font-size:16px;border-top:2px solid #1e40af;padding-top:8px;color:#1e40af}
-        .footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between}
-        .footer p{font-size:11px;color:#6b7280}
         @media print{body{padding:0}.wrap{border:none;padding:20px}}
       </style></head><body>${content.innerHTML}</body></html>`);
     win.document.close();
@@ -47,19 +34,126 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
     setTimeout(() => { win.print(); win.close(); }, 250);
   };
 
+  const handleDownload = () => {
+    const inv = invoice;
+    const itemsHtml = inv.items.map((item, idx) =>
+      '<tr>' +
+      '<td>' + (idx + 1) + '</td>' +
+      '<td>' + item.description + '</td>' +
+      '<td style="text-align:center">' + item.quantity + '</td>' +
+      '<td style="text-align:right">' + formatCurrency(item.price) + '</td>' +
+      '<td style="text-align:center">' + item.gstPercent + '%</td>' +
+      '<td style="text-align:right">' + formatCurrency(item.gstAmount) + '</td>' +
+      '<td style="text-align:right"><strong>' + formatCurrency(item.total) + '</strong></td>' +
+      '</tr>'
+    ).join('');
+
+    const discountRow = inv.discount > 0
+      ? '<div class="tot-row tot-discount"><span>Discount</span><span>- ' + formatCurrency(inv.discount) + '</span></div>'
+      : '';
+    const shippingRow = inv.shipping > 0
+      ? '<div class="tot-row"><span>Shipping</span><span>' + formatCurrency(inv.shipping) + '</span></div>'
+      : '';
+    const dueDateRow = inv.dueDate
+      ? '<p>Due: <strong>' + formatDate(inv.dueDate) + '</strong></p>'
+      : '';
+    const companyRow  = inv.customer.company ? '<p>' + inv.customer.company + '</p>' : '';
+    const addressRow  = inv.customer.address  ? '<p>' + inv.customer.address + (inv.customer.city ? ', ' + inv.customer.city : '') + '</p>' : '';
+    const gstRow      = inv.customer.gst      ? '<p>GSTIN: ' + inv.customer.gst + '</p>' : '';
+    const phoneRow    = inv.customer.phone    ? '<p>Phone: ' + inv.customer.phone + '</p>' : '';
+    const notesSection = (inv.notes || inv.terms) ? (
+      '<div class="notes-row">' +
+      (inv.notes ? '<div><h5>Notes</h5><p>' + inv.notes + '</p></div>' : '<div></div>') +
+      (inv.terms ? '<div><h5>Terms &amp; Conditions</h5><p>' + inv.terms + '</p></div>' : '') +
+      '</div>'
+    ) : '';
+
+    const html = '<!DOCTYPE html>' +
+      '<html lang="en"><head>' +
+      '<meta charset="UTF-8"/>' +
+      '<title>Invoice ' + inv.invoiceNumber + '</title>' +
+      '<style>' +
+      '*{margin:0;padding:0;box-sizing:border-box}' +
+      'body{font-family:"Segoe UI",Tahoma,sans-serif;background:#f3f4f6;padding:30px;color:#1f2937}' +
+      '.page{max-width:820px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.10);overflow:hidden}' +
+      '.hbar{background:#1e40af;padding:24px 40px;display:flex;justify-content:space-between;align-items:center}' +
+      '.hbar .co{font-size:22px;font-weight:700;color:#fff}' +
+      '.hbar .sub{font-size:11px;color:#93c5fd;margin-top:3px}' +
+      '.hbar .itype{font-size:18px;font-weight:700;color:#fff;text-align:right}' +
+      '.hbar .inum{font-size:12px;color:#93c5fd;text-align:right;margin-top:2px}' +
+      '.body{padding:36px 40px}' +
+      '.bill-row{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:28px}' +
+      '.bs h4{font-size:10px;text-transform:uppercase;color:#6b7280;font-weight:600;margin-bottom:8px}' +
+      '.bs p{font-size:13px;line-height:1.7;color:#374151}' +
+      '.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;margin-top:6px}' +
+      '.bp{background:#fef9c3;color:#854d0e}.bpaid{background:#dcfce7;color:#166534}.bo{background:#fee2e2;color:#991b1b}.bd{background:#f3f4f6;color:#374151}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:28px}' +
+      'thead tr{background:#1e40af}' +
+      'th{padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#fff;font-weight:600}' +
+      'td{padding:10px 14px;font-size:13px;color:#374151;border-bottom:1px solid #f3f4f6}' +
+      'tr:nth-child(even) td{background:#f9fafb}' +
+      '.tw{display:flex;justify-content:flex-end;margin-bottom:28px}' +
+      '.totals{width:300px;background:#f9fafb;border-radius:8px;padding:16px 20px}' +
+      '.tot-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#6b7280}' +
+      '.tot-row span:last-child{color:#1f2937}' +
+      '.tot-discount span:last-child{color:#16a34a}' +
+      '.tot-final{display:flex;justify-content:space-between;padding:10px 0 0;margin-top:6px;border-top:2px solid #1e40af;font-size:16px;font-weight:700;color:#1e40af}' +
+      '.notes-row{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:20px 0;border-top:1px solid #e5e7eb;margin-bottom:20px}' +
+      '.notes-row h5{font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:600;margin-bottom:4px}' +
+      '.notes-row p{font-size:12px;color:#6b7280;line-height:1.6}' +
+      '.frow{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #e5e7eb;padding-top:16px}' +
+      '.frow p{font-size:11px;color:#9ca3af}' +
+      '.sig{text-align:right}.sline{border-top:1px solid #d1d5db;width:160px;margin-bottom:4px}' +
+      '.sig p{font-size:11px;color:#6b7280}.coname{font-size:13px;font-weight:600;color:#1e40af;margin-top:2px}' +
+      '</style></head><body>' +
+      '<div class="page">' +
+      '<div class="hbar"><div><div class="co">Adyapan Technologies</div><div class="sub">Billing Management System</div></div>' +
+      '<div><div class="itype">' + inv.type.replace(/_/g, ' ') + '</div><div class="inum">' + inv.invoiceNumber + '</div></div></div>' +
+      '<div class="body">' +
+      '<div class="bill-row">' +
+      '<div class="bs"><h4>Bill To</h4><p><strong>' + inv.customer.name + '</strong></p>' +
+      companyRow + addressRow + gstRow + phoneRow +
+      '<span class="badge b' + inv.status.toLowerCase() + '">' + inv.status + '</span></div>' +
+      '<div class="bs" style="text-align:right"><h4>Invoice Details</h4>' +
+      '<p>Date: <strong>' + formatDate(inv.createdAt) + '</strong></p>' + dueDateRow + '</div>' +
+      '</div>' +
+      '<table><thead><tr>' +
+      '<th>#</th><th>Description</th><th>Qty</th><th>Rate</th><th>GST%</th><th>GST Amt</th><th style="text-align:right">Total</th>' +
+      '</tr></thead><tbody>' + itemsHtml + '</tbody></table>' +
+      '<div class="tw"><div class="totals">' +
+      '<div class="tot-row"><span>Subtotal</span><span>' + formatCurrency(inv.subtotal) + '</span></div>' +
+      '<div class="tot-row"><span>CGST</span><span>' + formatCurrency(inv.gstAmount / 2) + '</span></div>' +
+      '<div class="tot-row"><span>SGST</span><span>' + formatCurrency(inv.gstAmount / 2) + '</span></div>' +
+      discountRow + shippingRow +
+      '<div class="tot-final"><span>Grand Total</span><span>' + formatCurrency(inv.total) + '</span></div>' +
+      '</div></div>' +
+      notesSection +
+      '<div class="frow"><p>Thank you for your business!</p>' +
+      '<div class="sig"><div class="sline"></div><p>Authorized Signature</p><p class="coname">Adyapan Technologies</p></div></div>' +
+      '</div></div></body></html>';
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href     = url;
+    link.download = inv.invoiceNumber + '.html';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleShare = () => {
-    const text = `Invoice: ${invoice.invoiceNumber}\nCustomer: ${invoice.customer.name}\nAmount: ${formatCurrency(invoice.total)}\nStatus: ${invoice.status}`;
+    const text = 'Invoice: ' + invoice.invoiceNumber + '\nCustomer: ' + invoice.customer.name + '\nAmount: ' + formatCurrency(invoice.total) + '\nStatus: ' + invoice.status;
     if (navigator.share) {
-      navigator.share({ title: `Invoice ${invoice.invoiceNumber}`, text });
+      navigator.share({ title: 'Invoice ' + invoice.invoiceNumber, text });
     } else {
       navigator.clipboard.writeText(text);
     }
   };
 
-  const subtotal  = invoice.subtotal;
-  const totalGst  = invoice.gstAmount;
-  const cgst      = totalGst / 2;
-  const sgst      = totalGst / 2;
+  const subtotal = invoice.subtotal;
+  const totalGst = invoice.gstAmount;
+  const cgst     = totalGst / 2;
+  const sgst     = totalGst / 2;
 
   const statusClass: Record<string, string> = {
     PAID:      'bg-green-100 text-green-800',
@@ -80,7 +174,7 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
             <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 size={14} className="mr-2" /> Share
             </Button>
-            <Button variant="outline" size="sm" onClick={handlePrint}>
+            <Button variant="outline" size="sm" onClick={handleDownload}>
               <Download size={14} className="mr-2" /> Download
             </Button>
             <Button size="sm" className="bg-adyapan hover:bg-adyapan-600" onClick={handlePrint}>
@@ -104,7 +198,7 @@ export default function InvoiceViewModal({ invoice, onClose }: Props) {
                   <p className="sub text-xs text-gray-500 mt-1">Billing Management System</p>
                 </div>
                 <div className="text-right">
-                  <h2 className="inv-ttl text-2xl font-bold text-[#1e40af]">
+                  <h2 className="text-2xl font-bold text-[#1e40af]">
                     {invoice.type.replace(/_/g, ' ')}
                   </h2>
                   <p className="text-sm text-gray-500 mt-1">{invoice.invoiceNumber}</p>

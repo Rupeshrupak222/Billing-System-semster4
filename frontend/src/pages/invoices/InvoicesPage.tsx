@@ -129,6 +129,35 @@ export default function InvoicesPage() {
     }
   };
 
+  const handleExport = () => {
+    if (filteredInvoices.length === 0) return;
+    const headers = ['Invoice #', 'Customer', 'Company', 'Type', 'Status', 'Subtotal', 'GST', 'Discount', 'Shipping', 'Total', 'Date', 'Due Date'];
+    const rows = filteredInvoices.map((inv) => [
+      inv.invoiceNumber,
+      inv.customer.name,
+      inv.customer.company ?? '',
+      TYPE_LABELS[inv.type] ?? inv.type,
+      inv.status,
+      inv.subtotal.toFixed(2),
+      inv.gstAmount.toFixed(2),
+      inv.discount.toFixed(2),
+      inv.shipping.toFixed(2),
+      inv.total.toFixed(2),
+      formatDate(inv.createdAt),
+      inv.dueDate ? formatDate(inv.dueDate) : '',
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'invoices-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Page header */}
@@ -138,7 +167,7 @@ export default function InvoicesPage() {
           <p className="text-muted-foreground">Create and manage invoices</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={filteredInvoices.length === 0}>
             <Download size={16} className="mr-2" />
             Export
           </Button>

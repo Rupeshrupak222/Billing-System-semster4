@@ -81,6 +81,55 @@ export const invoiceApi = {
   delete: (id: string) => api.delete(`/invoices/${id}`),
 };
 
+// ── Purchase API ──────────────────────────────────────────────
+export interface CreatePurchasePayload {
+  supplierId: string;
+  subtotal?: number;
+  gstAmount?: number;
+  total: number;
+  status?: string;
+  notes?: string;
+  date?: string;
+}
+
+export interface CreateSupplierPayload {
+  name: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+  gst?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+}
+
+export const purchaseApi = {
+  getAll:          (params?: Record<string, string>) => api.get('/purchases', { params }),
+  create:          (payload: CreatePurchasePayload)  => api.post('/purchases', payload),
+  updateStatus:    (id: string, status: string)      => api.patch(`/purchases/${id}/status`, { status }),
+  delete:          (id: string)                      => api.delete(`/purchases/${id}`),
+  getSuppliers:    ()                                => api.get('/purchases/suppliers'),
+  createSupplier:  (payload: CreateSupplierPayload)  => api.post('/purchases/suppliers', payload),
+};
+
+// ── Expense API ───────────────────────────────────────────────
+export interface CreateExpensePayload {
+  category: string;
+  description?: string;
+  amount: number;
+  date: string;
+  paidTo?: string;
+  method?: string;
+  notes?: string;
+}
+
+export const expenseApi = {
+  getAll: (params?: Record<string, string>) => api.get('/expenses', { params }),
+  create: (payload: CreateExpensePayload) => api.post('/expenses', payload),
+  update: (id: string, payload: Partial<CreateExpensePayload>) => api.put(`/expenses/${id}`, payload),
+  delete: (id: string) => api.delete(`/expenses/${id}`),
+};
+
 // ── Payment API ───────────────────────────────────────────────
 export interface CreatePaymentPayload {
   invoiceId?: string;
