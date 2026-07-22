@@ -33,9 +33,10 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     <>
       {isOpen && <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={onClose} />}
       <aside className={cn(
-        'fixed inset-y-0 left-0 z-50 flex w-52 flex-col border-r border-white/30 backdrop-blur-2xl transition-transform duration-200 md:relative md:translate-x-0',
+        'fixed inset-y-0 left-0 z-50 flex w-52 flex-col border-r-2 border-black/80 backdrop-blur-2xl transition-transform duration-200 md:relative md:translate-x-0',
         'bg-gradient-to-b from-white/20 via-white/15 to-white/10',
-        isOpen ? 'translate-x-0' : '-translate-x-full'
+        isOpen ? 'translate-x-0' : '-translate-x-full',
+        'shadow-[2px_0_15px_rgba(0,0,0,0.3)]'
       )}>
         {/* Logo */}
         <div className="flex h-14 items-center gap-2.5 border-b border-white/20 px-5 backdrop-blur-sm">
