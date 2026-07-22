@@ -46,7 +46,7 @@ const stats = [
     change: '+5.4%',
     trend: 'up',
     icon: Users,
-    color: 'bg-purple-500',
+    color: 'bg-orange-500',
   },
   {
     title: 'Products',

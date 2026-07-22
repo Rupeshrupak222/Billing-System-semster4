@@ -35,7 +35,7 @@ export default function StaffDashboardPage() {
       setStats([
         { title: "Today's Sales",     value: formatCurrency(todaySales), icon: IndianRupee, color: 'bg-green-500',   sub: 'Invoices created today' },
         { title: 'Pending Invoices',  value: String(pending),            icon: Clock,       color: 'bg-orange-500',  sub: 'Awaiting payment' },
-        { title: 'Total Customers',   value: String(customers),          icon: Users,       color: 'bg-purple-500',  sub: 'In your database' },
+        { title: 'Total Customers',   value: String(customers),          icon: Users,       color: 'bg-orange-500',  sub: 'In your database' },
         { title: 'Low Stock Items',   value: String(lowStock),           icon: Package,     color: lowStock > 0 ? 'bg-red-500' : 'bg-cyan-500', sub: 'Need restocking' },
       ]);
 
@@ -134,7 +134,7 @@ export default function StaffDashboardPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: 'Create Invoice',   href: '/staff/invoices',  icon: FileText,    color: 'bg-adyapan' },
-          { label: 'Add Customer',     href: '/staff/customers', icon: Users,       color: 'bg-purple-500' },
+          { label: 'Add Customer',     href: '/staff/customers', icon: Users,       color: 'bg-orange-500' },
           { label: 'Check Inventory',  href: '/staff/inventory', icon: TrendingUp,  color: 'bg-cyan-500' },
         ].map((link) => (
           <a key={link.label} href={link.href}

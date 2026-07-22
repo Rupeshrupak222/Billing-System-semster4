@@ -45,14 +45,14 @@ export default function SchoolBillingPage() {
           <p className="text-sm text-gray-500">Student fee management and receipts</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-violet-400 hover:text-violet-600"><Download size={14} className="mr-1.5" />Export</Button>
-          <Button className="h-9 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700"><Plus size={14} className="mr-1.5" />Collect Fee</Button>
+          <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-orange-400 hover:text-orange-600"><Download size={14} className="mr-1.5" />Export</Button>
+          <Button className="h-9 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700"><Plus size={14} className="mr-1.5" />Collect Fee</Button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
         {[
-          { label: 'Total Students', value: '1,245',                  icon: GraduationCap, cls: 'text-gray-900',   icoCls: 'text-violet-500' },
+          { label: 'Total Students', value: '1,245',                  icon: GraduationCap, cls: 'text-gray-900',   icoCls: 'text-orange-500' },
           { label: 'Collected',      value: formatCurrency(totalCollected), icon: Receipt,        cls: 'text-green-600',  icoCls: 'text-green-500' },
           { label: 'Pending',        value: formatCurrency(totalPending),   icon: AlertCircle,    cls: 'text-yellow-600', icoCls: 'text-yellow-500' },
           { label: 'Overdue',        value: `${overdueCount} students`, icon: AlertCircle,    cls: 'text-red-500',    icoCls: 'text-red-500' },
@@ -73,7 +73,7 @@ export default function SchoolBillingPage() {
         {feeTypes.map((type) => (
           <button key={type} onClick={() => setSelectedFeeType(type)}
             className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
-              selectedFeeType === type ? 'bg-violet-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-violet-400 hover:text-violet-600'
+              selectedFeeType === type ? 'bg-orange-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-400 hover:text-orange-600'
             }`}>{type}</button>
         ))}
       </div>
@@ -84,7 +84,7 @@ export default function SchoolBillingPage() {
           <div className="relative w-56">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <Input placeholder="Search by name, roll no..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 pl-8 text-sm border-gray-200 bg-gray-50 focus-visible:ring-violet-400" />
+              className="h-8 pl-8 text-sm border-gray-200 bg-gray-50 focus-visible:ring-orange-400" />
           </div>
         </div>
         <CardContent className="p-0">
@@ -100,7 +100,7 @@ export default function SchoolBillingPage() {
               <tbody>
                 {filtered.map((fee, i) => (
                   <motion.tr key={fee.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.04 }}
-                    className="border-b border-gray-100 last:border-0 hover:bg-violet-50/30 transition-colors">
+                    className="border-b border-gray-100 last:border-0 hover:bg-orange-50/30 transition-colors">
                     <td className="px-5 py-3.5">
                       <p className="text-[13px] font-semibold text-gray-900">{fee.studentName}</p>
                       <p className="text-[11px] text-gray-400">Roll: {fee.rollNo}</p>
@@ -114,7 +114,7 @@ export default function SchoolBillingPage() {
                       <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusCls[fee.status]}`}>{fee.status}</span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <button className="text-[12px] font-semibold text-violet-600 hover:text-violet-800 transition">
+                      <button className="text-[12px] font-semibold text-orange-600 hover:text-orange-800 transition">
                         {fee.status === 'paid' ? 'Receipt' : 'Collect'}
                       </button>
                     </td>

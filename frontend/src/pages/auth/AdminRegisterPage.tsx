@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 
@@ -60,10 +61,10 @@ export default function AdminRegisterPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-gradient-to-br from-slate-100 via-purple-50 to-slate-200">
+    <div className="relative flex min-h-screen overflow-hidden bg-gradient-to-br from-slate-100 via-orange-50 to-slate-200">
       
       {/* ── LEFT PANEL - Logo & Branding ─────────────────────────────────────────────── */}
-      <div className="relative z-10 hidden lg:flex w-[44%] flex-shrink-0 flex-col items-center justify-center px-12 bg-gradient-to-br from-slate-200 via-purple-100 to-slate-300">
+      <div className="relative z-10 hidden lg:flex w-[44%] flex-shrink-0 flex-col items-center justify-center px-12 bg-gradient-to-br from-slate-200 via-orange-100 to-slate-300">
         <div className="flex flex-col items-center text-center">
           <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-gray-600">Welcome to</p>
 
@@ -124,7 +125,7 @@ export default function AdminRegisterPage() {
               <Input 
                 id="name" 
                 placeholder="John Doe" 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('name')} 
               />
               {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
@@ -136,7 +137,7 @@ export default function AdminRegisterPage() {
                 id="email" 
                 type="email" 
                 placeholder="you@company.com" 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('email')} 
               />
               {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
@@ -147,7 +148,7 @@ export default function AdminRegisterPage() {
               <Input 
                 id="phone" 
                 placeholder="+91 9876543210" 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('phone')} 
               />
               {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
@@ -158,7 +159,7 @@ export default function AdminRegisterPage() {
               <Input 
                 id="companyName" 
                 placeholder="Your Company Pvt. Ltd." 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('companyName')} 
               />
               {errors.companyName && <p className="text-xs text-red-500">{errors.companyName.message}</p>}
@@ -166,11 +167,10 @@ export default function AdminRegisterPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password" className="text-gray-700 font-medium">Password</Label>
-              <Input 
+              <PasswordInput 
                 id="password" 
-                type="password" 
                 placeholder="••••••••" 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('password')} 
               />
               {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
@@ -178,11 +178,10 @@ export default function AdminRegisterPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="confirmPassword" className="text-gray-700 font-medium">Confirm Password</Label>
-              <Input 
+              <PasswordInput 
                 id="confirmPassword" 
-                type="password" 
                 placeholder="••••••••" 
-                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-purple-400 focus-visible:border-purple-400"
+                className="h-11 border-gray-200 bg-white/80 focus-visible:ring-orange-400 focus-visible:border-orange-400"
                 {...register('confirmPassword')} 
               />
               {errors.confirmPassword && <p className="text-xs text-red-500">{errors.confirmPassword.message}</p>}

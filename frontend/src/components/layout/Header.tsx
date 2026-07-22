@@ -179,7 +179,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
             <p className="text-sm font-medium">{user?.name}</p>
             <p className="text-xs text-muted-foreground capitalize">{user?.role?.toLowerCase()}</p>
           </div>
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white bg-gradient-to-br from-violet-500 to-violet-700 shadow-lg">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white bg-gradient-to-br from-orange-500 to-orange-700 shadow-lg">
             {user?.name?.charAt(0).toUpperCase()}
           </div>
         </div>

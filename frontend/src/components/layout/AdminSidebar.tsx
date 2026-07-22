@@ -40,7 +40,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
       )}>
         {/* Logo */}
         <div className="flex h-14 items-center gap-2.5 border-b border-white/20 px-5 backdrop-blur-sm">
-          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full flex-shrink-0 ring-2 ring-violet-300/50 shadow-lg">
+          <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full flex-shrink-0 ring-2 ring-orange-300/50 shadow-lg">
             <img src="/adyapan-logo.png" alt="Adyapan" className="h-full w-full object-cover" />
           </div>
           <span className="text-[13px] font-black tracking-widest text-gray-900">ADYAPAN</span>
@@ -56,8 +56,8 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
               className={({ isActive }) => cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-gradient-to-r from-violet-600/80 to-violet-500/60 text-white font-semibold shadow-lg hover:shadow-xl backdrop-blur-sm'
-                  : 'text-gray-700 hover:bg-white/30 hover:text-violet-700 hover:shadow-md backdrop-blur-sm'
+                  ? 'bg-gradient-to-r from-orange-600/80 to-orange-500/60 text-white font-semibold shadow-lg hover:shadow-xl backdrop-blur-sm'
+                  : 'text-gray-700 hover:bg-white/30 hover:text-orange-700 hover:shadow-md backdrop-blur-sm'
               )}>
               <Icon size={16} className={undefined} />
               {label}
