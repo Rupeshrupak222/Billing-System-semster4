@@ -35,8 +35,8 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="flex-1 space-y-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
-            <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[13px] text-gray-600 shadow-sm">
+            <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
+            <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-[13px] text-muted-foreground shadow-sm">
               <CalendarDays size={14} className="text-orange-500" />
               {today}
             </div>

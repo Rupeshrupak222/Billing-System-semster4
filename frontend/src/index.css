@@ -40,12 +40,12 @@
     --muted: 224 20% 16%;
     --muted-foreground: 250 10% 60%;
     --accent: 224 20% 18%;
-    --accent-foreground: 262 83% 75%;
+    --accent-foreground: 24 95% 60%;
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 98%;
     --border: 224 20% 20%;
     --input: 224 20% 18%;
-    --ring: 262 83% 65%;
+    --ring: 24 95% 60%;
     --radius: 0.75rem;
   }
 }

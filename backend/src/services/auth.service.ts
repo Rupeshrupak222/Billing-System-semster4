@@ -11,6 +11,14 @@ interface RegisterData {
   phone: string;
 }
 
+interface AddStaffData {
+  name: string;
+  email: string;
+  phone?: string;
+  password: string;
+  companyId: string;
+}
+
 const ADMIN_ROLES = ['OWNER', 'ADMIN'];
 
 export class AuthService {
@@ -98,6 +106,44 @@ export class AuthService {
 
   async logout(userId: string) {
     await prisma.session.deleteMany({ where: { userId } });
+  }
+
+  async addStaff(data: AddStaffData) {
+    // Check if email already exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email: data.email },
+    });
+
+    if (existingUser) {
+      throw new AppError('Email already registered', 400);
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(data.password, 12);
+
+    // Create staff user with EMPLOYEE role
+    const user = await prisma.user.create({
+      data: {
+        name: data.name,
+        email: data.email,
+        password: hashedPassword,
+        phone: data.phone || null,
+        role: 'EMPLOYEE',
+        companyId: data.companyId,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        companyId: true,
+        createdAt: true,
+      },
+    });
+
+    return user;
   }
 
   // ── Private helpers ───────────────────────────────────────
