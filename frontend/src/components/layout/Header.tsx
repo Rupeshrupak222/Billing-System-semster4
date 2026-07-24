@@ -19,7 +19,7 @@ interface Notification {
 }
 
 export default function Header({ onMenuClick }: HeaderProps) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 

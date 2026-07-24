@@ -82,4 +82,32 @@ export class AuthController {
       next(error);
     }
   }
+
+  async addStaff(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { name, email, phone, password } = req.body;
+      const adminUser = req.user!;
+
+      // Only admin/owner can add staff
+      if (!['OWNER', 'ADMIN'].includes(adminUser.role)) {
+        throw new Error('Only admins can add staff members');
+      }
+
+      const result = await authService.addStaff({
+        name,
+        email,
+        phone,
+        password,
+        companyId: adminUser.companyId,
+      });
+
+      res.status(201).json({
+        success: true,
+        message: 'Staff member added successfully',
+        user: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
