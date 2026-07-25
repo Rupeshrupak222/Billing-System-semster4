@@ -91,7 +91,7 @@ export default function StaffProfilePage() {
                 { icon: User,      label: 'Name',    value: user?.name     ?? '—' },
                 { icon: Mail,      label: 'Email',   value: user?.email    ?? '—' },
                 { icon: Shield,    label: 'Role',    value: roleLabel(user?.role) },
-                { icon: Building2, label: 'Company', value: user?.companyId ? 'Adyapan Technologies' : '—' },
+                { icon: Building2, label: 'Company', value: user?.companyId ? 'Adyapan Pvt Ltd' : '—' },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-md bg-muted">
