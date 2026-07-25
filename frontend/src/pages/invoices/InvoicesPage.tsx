@@ -30,6 +30,7 @@ export interface Invoice {
     name: string;
     company?: string;
     phone?: string;
+    email?: string;
     gst?: string;
     address?: string;
     city?: string;

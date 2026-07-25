@@ -25,7 +25,11 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [readIds, setReadIds] = useState<Set<string>>(() => {
+    // Load read IDs from localStorage on mount
+    const saved = localStorage.getItem('notification-read-ids');
+    return saved ? new Set(JSON.parse(saved)) : new Set();
+  });
   const panelRef = useRef<HTMLDivElement>(null);
 
   const handleLogout = () => {
@@ -87,8 +91,22 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
-  const markAllRead = () => setReadIds(new Set(notifications.map((n) => n.id)));
-  const markRead    = (id: string) => setReadIds((prev) => new Set([...prev, id]));
+  
+  const markAllRead = () => {
+    const newReadIds = new Set(notifications.map((n) => n.id));
+    setReadIds(newReadIds);
+    // Save to localStorage
+    localStorage.setItem('notification-read-ids', JSON.stringify([...newReadIds]));
+  };
+  
+  const markRead = (id: string) => {
+    setReadIds((prev) => {
+      const newSet = new Set([...prev, id]);
+      // Save to localStorage
+      localStorage.setItem('notification-read-ids', JSON.stringify([...newSet]));
+      return newSet;
+    });
+  };
 
   const ICONS = {
     low_stock: <Package  size={14} className="text-orange-500" />,
