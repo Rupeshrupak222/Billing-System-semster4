@@ -1,13 +1,20 @@
+import { useState } from 'react';
 import { BarChart3, FileText, Download, TrendingUp, TrendingDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import ReportViewModal from './components/ReportViewModal';
 
 const monthlySales = [
-  { month: 'Jan', sales: 420000 }, { month: 'Feb', sales: 530000 }, { month: 'Mar', sales: 480000 },
-  { month: 'Apr', sales: 610000 }, { month: 'May', sales: 750000 }, { month: 'Jun', sales: 680000 },
+  { month: 'Jan', sales: 420000 },
+  { month: 'Feb', sales: 530000 },
+  { month: 'Mar', sales: 480000 },
+  { month: 'Apr', sales: 610000 },
+  { month: 'May', sales: 750000 },
+  { month: 'Jun', sales: 680000 },
 ];
+
 const expenseBreakdown = [
   { name: 'Salary',    value: 180000, color: '#7c3aed' },
   { name: 'Rent',      value: 25000,  color: '#a78bfa' },
@@ -15,16 +22,61 @@ const expenseBreakdown = [
   { name: 'Utilities', value: 11000,  color: '#ddd6fe' },
   { name: 'Others',    value: 20000,  color: '#ede9fe' },
 ];
+
 const reports = [
-  { name: 'Sales Report',       description: 'Detailed sales analysis',          icon: TrendingUp },
-  { name: 'Purchase Report',    description: 'Purchase orders and bills',         icon: TrendingDown },
-  { name: 'GST Report',         description: 'GSTR-1, GSTR-3B summaries',         icon: FileText },
-  { name: 'Profit & Loss',      description: 'Income vs expenses',                icon: BarChart3 },
-  { name: 'Balance Sheet',      description: 'Assets and liabilities',            icon: FileText },
-  { name: 'Customer Ledger',    description: 'Individual customer accounts',      icon: FileText },
+  { name: 'Sales Report',    description: 'Detailed sales analysis',      icon: TrendingUp,   type: 'sales' },
+  { name: 'Purchase Report', description: 'Purchase orders and bills',     icon: TrendingDown, type: 'purchases' },
+  { name: 'GST Report',      description: 'GSTR-1, GSTR-3B summaries',     icon: FileText,     type: 'gst' },
+  { name: 'Profit & Loss',   description: 'Income vs expenses',            icon: BarChart3,    type: 'profit-loss' },
+  { name: 'Balance Sheet',   description: 'Assets and liabilities',        icon: FileText,     type: 'balance-sheet' },
+  { name: 'Customer Ledger', description: 'Individual customer accounts',  icon: FileText,     type: 'customer-ledger' },
+];
+
+const statCards = [
+  { label: 'Total Revenue',  value: formatCurrency(3470000), sub: '+12.5% from last period', subCls: 'text-green-500' },
+  { label: 'Total Expenses', value: formatCurrency(251000),  sub: '+3.2% from last period',  subCls: 'text-red-500' },
+  { label: 'Net Profit',     value: formatCurrency(3219000), sub: '+14.1% from last period', subCls: 'text-green-500' },
+  { label: 'GST Collected',  value: formatCurrency(624600),  sub: '18% average rate',        subCls: 'text-gray-400' },
 ];
 
 export default function ReportsPage() {
+  const [selectedReport, setSelectedReport] = useState<{ name: string; type: string } | null>(null);
+
+  const handleExportAll = () => {
+    const csvRows: string[] = [];
+    const esc = (val: unknown) => '"' + String(val).replace(/"/g, '""') + '"';
+
+    csvRows.push('SUMMARY');
+    csvRows.push('Metric,Value,Change');
+    statCards.forEach((s) => { csvRows.push([esc(s.label), esc(s.value), esc(s.sub)].join(',')); });
+    csvRows.push('');
+
+    csvRows.push('MONTHLY SALES');
+    csvRows.push('Month,Sales (₹)');
+    monthlySales.forEach((m) => { csvRows.push([esc(m.month), m.sales.toString()].join(',')); });
+    csvRows.push('');
+
+    csvRows.push('EXPENSE BREAKDOWN');
+    csvRows.push('Category,Amount (₹)');
+    expenseBreakdown.forEach((e) => { csvRows.push([esc(e.name), e.value.toString()].join(',')); });
+    csvRows.push('');
+
+    csvRows.push('AVAILABLE REPORTS');
+    csvRows.push('Report Name,Description');
+    reports.forEach((r) => { csvRows.push([esc(r.name), esc(r.description)].join(',')); });
+
+    const csv = csvRows.join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'reports-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -32,28 +84,25 @@ export default function ReportsPage() {
           <h1 className="text-xl font-bold text-gray-900">Reports</h1>
           <p className="text-sm text-gray-500">Business analytics and reports</p>
         </div>
-        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-violet-400 hover:text-violet-600">
+        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-violet-400 hover:text-violet-600" onClick={handleExportAll}>
           <Download size={14} className="mr-1.5" /> Export All
         </Button>
       </div>
 
+      {/* Stat Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: 'Total Revenue',   value: formatCurrency(3470000), sub: '+12.5% from last period', subCls: 'text-green-500' },
-          { label: 'Total Expenses',  value: formatCurrency(251000),  sub: '+3.2% from last period',  subCls: 'text-red-500' },
-          { label: 'Net Profit',      value: formatCurrency(3219000), sub: '+14.1% from last period', subCls: 'text-green-500' },
-          { label: 'GST Collected',   value: formatCurrency(624600),  sub: '18% average rate',         subCls: 'text-gray-400' },
-        ].map((s) => (
+        {statCards.map((s) => (
           <Card key={s.label} className="border-gray-100 bg-white shadow-sm">
             <CardContent className="p-4">
               <p className="text-xs text-gray-400 mb-1">{s.label}</p>
               <p className="text-xl font-bold text-gray-900">{s.value}</p>
-              <p className={`text-[11px] mt-1 ${s.subCls}`}>{s.sub}</p>
+              <p className={'text-[11px] mt-1 ' + s.subCls}>{s.sub}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
+      {/* Charts */}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="border-gray-100 bg-white shadow-sm">
           <CardHeader className="border-b border-gray-100 px-5 py-4">
@@ -65,7 +114,7 @@ export default function ReportsPage() {
                 <BarChart data={monthlySales}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                  <YAxis tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} tick={{ fontSize: 12 }} />
+                  <YAxis tickFormatter={(v) => `\u20B9${(v / 100000).toFixed(0)}L`} tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
                   <Bar dataKey="sales" fill="#7c3aed" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -101,6 +150,7 @@ export default function ReportsPage() {
         </Card>
       </div>
 
+      {/* Available Reports */}
       <Card className="border-gray-100 bg-white shadow-sm">
         <CardHeader className="border-b border-gray-100 px-5 py-4">
           <CardTitle className="text-sm font-semibold text-gray-800">Available Reports</CardTitle>
@@ -108,8 +158,11 @@ export default function ReportsPage() {
         <CardContent className="p-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {reports.map((report) => (
-              <div key={report.name}
-                className="flex items-center gap-3 rounded-xl border border-gray-100 p-4 cursor-pointer transition-colors hover:border-violet-200 hover:bg-violet-50/40">
+              <div
+                key={report.name}
+                onClick={() => setSelectedReport({ name: report.name, type: report.type })}
+                className="flex items-center gap-3 rounded-xl border border-gray-100 p-4 cursor-pointer transition-all hover:border-violet-200 hover:bg-violet-50/40 hover:shadow-sm active:scale-[0.98]"
+              >
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 text-violet-600 flex-shrink-0">
                   <report.icon size={16} />
                 </div>
@@ -122,6 +175,16 @@ export default function ReportsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Report View Modal */}
+      {selectedReport && (
+        <ReportViewModal
+          open={!!selectedReport}
+          onOpenChange={(open) => { if (!open) setSelectedReport(null); }}
+          reportName={selectedReport.name}
+          reportType={selectedReport.type}
+        />
+      )}
     </div>
   );
 }

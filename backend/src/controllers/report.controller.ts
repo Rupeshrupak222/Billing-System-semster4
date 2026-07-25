@@ -154,6 +154,169 @@ export class ReportController {
     }
   }
 
+  async getPurchaseReport(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const companyId = req.user!.companyId;
+
+      const [purchases, totalPurchases, statusBreakdown, supplierWise] = await Promise.all([
+        prisma.purchase.findMany({
+          where: { companyId },
+          include: { supplier: { select: { name: true, company: true } } },
+          orderBy: { date: 'desc' },
+        }),
+        prisma.purchase.aggregate({
+          where: { companyId },
+          _sum: { total: true },
+          _count: true,
+        }),
+        prisma.purchase.groupBy({
+          by: ['status'],
+          where: { companyId },
+          _sum: { total: true },
+          _count: true,
+        }),
+        prisma.supplier.findMany({
+          where: { companyId },
+          include: {
+            _count: { select: { purchases: true } },
+          },
+        }),
+      ]);
+
+      res.json({
+        success: true,
+        data: {
+          purchases,
+          summary: {
+            totalPurchases: totalPurchases._sum.total || 0,
+            totalCount: totalPurchases._count,
+          },
+          statusBreakdown,
+          supplierWise,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getBalanceSheet(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const companyId = req.user!.companyId;
+
+      // Assets: Customer outstanding + Stock value (products * purchase price)
+      const [customerOutstanding, products, supplierOutstanding] = await Promise.all([
+        prisma.customer.aggregate({
+          where: { companyId },
+          _sum: { outstanding: true },
+        }),
+        prisma.product.findMany({
+          where: { companyId, isActive: true },
+          select: { stock: true, purchasePrice: true, sellingPrice: true, name: true },
+        }),
+        prisma.supplier.aggregate({
+          where: { companyId },
+          _sum: { outstanding: true },
+        }),
+      ]);
+
+      const totalCustomerOutstanding = customerOutstanding._sum.outstanding || 0;
+      const stockValue = products.reduce((sum, p) => sum + p.stock * p.purchasePrice, 0);
+      const stockSellingValue = products.reduce((sum, p) => sum + p.stock * p.sellingPrice, 0);
+      const totalSupplierOutstanding = supplierOutstanding._sum.outstanding || 0;
+
+      // Revenue & Expenses for net profit/loss
+      const [totalRevenue, totalExpenses] = await Promise.all([
+        prisma.invoice.aggregate({
+          where: { companyId, status: { in: ['PAID', 'PARTIAL'] } },
+          _sum: { total: true },
+        }),
+        prisma.expense.aggregate({
+          where: { companyId },
+          _sum: { amount: true },
+        }),
+      ]);
+
+      const revenue = totalRevenue._sum.total || 0;
+      const expenses = totalExpenses._sum.amount || 0;
+      const netProfit = revenue - expenses;
+
+      const totalAssets = totalCustomerOutstanding + stockValue;
+      const totalLiabilities = totalSupplierOutstanding;
+      const equity = totalAssets - totalLiabilities;
+
+      res.json({
+        success: true,
+        data: {
+          assets: {
+            customerOutstanding: totalCustomerOutstanding,
+            stockValue,
+            stockSellingValue,
+            totalAssets,
+          },
+          liabilities: {
+            supplierOutstanding: totalSupplierOutstanding,
+            totalLiabilities,
+          },
+          equity,
+          profitLoss: {
+            revenue,
+            expenses,
+            netProfit,
+          },
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getCustomerLedger(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const companyId = req.user!.companyId;
+
+      const customers = await prisma.customer.findMany({
+        where: { companyId },
+        include: {
+          _count: { select: { invoices: true, payments: true } },
+        },
+        orderBy: { name: 'asc' },
+      });
+
+      // Get total invoice and payment amounts per customer
+      const customersWithLedger = await Promise.all(
+        customers.map(async (customer) => {
+          const [invoices, payments] = await Promise.all([
+            prisma.invoice.aggregate({
+              where: { customerId: customer.id, companyId },
+              _sum: { total: true, paidAmount: true },
+            }),
+            prisma.payment.aggregate({
+              where: { customerId: customer.id, companyId, status: 'COMPLETED' },
+              _sum: { amount: true },
+            }),
+          ]);
+
+          return {
+            ...customer,
+            ledger: {
+              totalInvoiced: invoices._sum.total || 0,
+              totalPaid: payments._sum.amount || 0,
+              outstanding: customer.outstanding,
+            },
+          };
+        })
+      );
+
+      res.json({
+        success: true,
+        data: customersWithLedger,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getDashboardStats(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const companyId = req.user!.companyId;

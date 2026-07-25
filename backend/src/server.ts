@@ -15,6 +15,8 @@ import { expenseRoutes } from './routes/expense.routes';
 import { reportRoutes } from './routes/report.routes';
 import { settingsRoutes } from './routes/settings.routes';
 import { purchaseRoutes } from './routes/purchase.routes';
+import { studentRoutes } from './routes/student.routes';
+import { userRoutes } from './routes/user.routes';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -53,6 +55,8 @@ app.use('/api/expenses', expenseRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/purchases', purchaseRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/users', userRoutes);
 
 // Error handler
 app.use(errorHandler);

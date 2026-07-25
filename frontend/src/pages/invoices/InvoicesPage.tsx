@@ -3,11 +3,18 @@ import { motion } from 'framer-motion';
 import { Plus, Search, Download, FileText, Eye, Printer, Share2, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+// import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { invoiceApi } from '@/lib/api';
 import InvoiceViewModal from './components/InvoiceViewModal';
 import CreateInvoiceModal from './components/CreateInvoiceModal';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 // Shape returned by the backend
 export interface Invoice {

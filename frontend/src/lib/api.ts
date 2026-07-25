@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosProgressEvent } from 'axios';
 
 // Use Vite's development proxy by default. This keeps browser requests on the
 // same origin and prevents CORS/port mismatches when the API runs separately.
@@ -193,4 +193,66 @@ export const customerApi = {
   create: (payload: CreateCustomerPayload) => api.post('/customers', payload),
   update: (id: string, payload: Partial<CreateCustomerPayload>) => api.put(`/customers/${id}`, payload),
   delete: (id: string) => api.delete(`/customers/${id}`),
+};
+
+// ── Student / Fee API (School Billing) ──────────────────────
+export interface CreateStudentPayload {
+  name: string;
+  class?: string;
+  section?: string;
+  rollNo?: string;
+  phone?: string;
+  parentName?: string;
+  parentPhone?: string;
+  address?: string;
+}
+
+export interface CreateStudentFeePayload {
+  studentId: string;
+  feeType: string;
+  amount: number;
+  dueDate: string;
+  notes?: string;
+}
+
+export const studentApi = {
+  getAll: (params?: Record<string, string>) => api.get('/students', { params }),
+  getById: (id: string) => api.get(`/students/${id}`),
+  create: (payload: CreateStudentPayload) => api.post('/students', payload),
+  update: (id: string, payload: Partial<CreateStudentPayload>) => api.put(`/students/${id}`, payload),
+  delete: (id: string) => api.delete(`/students/${id}`),
+  getSummary: () => api.get('/students/summary'),
+  getFees: (params?: Record<string, string>) => api.get('/students/fees-list', { params }),
+  createFee: (payload: CreateStudentFeePayload) => api.post('/students/fees', payload),
+  collectFee: (id: string, payload: { paidAmount: number; paymentRef?: string; notes?: string }) =>
+    api.post(`/students/fees/${id}/collect`, payload),
+  deleteFee: (id: string) => api.delete(`/students/fees/${id}`),
+};
+
+// ── User / Staff API ────────────────────────────────────────
+export interface CreateStaffPayload {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  role?: string;
+}
+
+export const userApi = {
+  getAll: () => api.get('/users'),
+  create: (payload: CreateStaffPayload) => api.post('/users', payload),
+  updateStatus: (id: string, isActive: boolean) => api.patch(`/users/${id}/status`, { isActive }),
+  updateProfile: (payload: { name: string; phone?: string }) => api.put('/users/profile', payload),
+  delete: (id: string) => api.delete(`/users/${id}`),
+};
+
+// ── Report API ──────────────────────────────────────────────
+export const reportApi = {
+  getDashboard: (params?: Record<string, string>) => api.get('/reports/dashboard', { params }),
+  getSales: (params?: Record<string, string>) => api.get('/reports/sales', { params }),
+  getProfitLoss: (params?: Record<string, string>) => api.get('/reports/profit-loss', { params }),
+  getGst: (params?: Record<string, string>) => api.get('/reports/gst', { params }),
+  getPurchases: (params?: Record<string, string>) => api.get('/reports/purchases', { params }),
+  getBalanceSheet: (params?: Record<string, string>) => api.get('/reports/balance-sheet', { params }),
+  getCustomerLedger: (params?: Record<string, string>) => api.get('/reports/customer-ledger', { params }),
 };

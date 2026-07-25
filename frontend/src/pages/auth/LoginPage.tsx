@@ -1,52 +1,76 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, Shield, ArrowRight } from 'lucide-react';
+import { User, Shield, ArrowRight, Sparkles } from 'lucide-react';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
 const portals = [
-  { role: 'Employee', icon: User,   path: '/login/staff',  desc: 'Staff access'  },
-  { role: 'Admin',    icon: Shield, path: '/admin/login',  desc: 'Admin portal'  },
+  {
+    role: 'Employee',
+    icon: User,
+    path: '/staff/login',
+    desc: 'Staff access · limited scope',
+    gradient: 'from-pink-500 to-rose-600',
+    glow: 'shadow-pink-200',
+    bg: 'bg-pink-50',
+    border: 'border-pink-200',
+    hover: 'hover:bg-pink-100',
+    text: 'text-pink-600',
+  },
+  {
+    role: 'Admin',
+    icon: Shield,
+    path: '/admin/login',
+    desc: 'Full control & configuration',
+    gradient: 'from-amber-500 to-orange-600',
+    glow: 'shadow-amber-200',
+    bg: 'bg-amber-50',
+    border: 'border-amber-200',
+    hover: 'hover:bg-amber-100',
+    text: 'text-amber-600',
+  },
 ];
 
 export default function LoginPage() {
-  const { login, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
     <AuthLayout title="Welcome Back" subtitle="Choose your portal to sign in">
-
-  const onSubmit = async (data: LoginForm) => {
-    setIsLoading(true);
-    try {
-      const user = await login(data.email, data.password);
-      if (ADMIN_ROLES.includes(user.role)) {
-        // Admin ne staff login use kiya — block karo
-        toast({
-          title: 'Access Denied',
-          description: 'Admin users must use the Admin Login page.',
-          variant: 'destructive',
-        });
-        logout();
-        return;
-      }
-      toast({ title: 'Welcome back!', description: 'Login successful' });
-      navigate('/staff/dashboard');
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Invalid credentials';
-      toast({ title: 'Login Failed', description: message, variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      {/* Portal Selection Cards */}
+      <div className="flex flex-col gap-4">
+        {portals.map((p, idx) => (
+          <motion.button
+            key={p.role}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1 + idx * 0.15, duration: 0.4 }}
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate(p.path)}
+            className={`group relative flex items-center gap-4 rounded-xl border ${p.border} ${p.bg} p-4 shadow-sm ${p.hover} transition-all duration-300 hover:shadow-md`}
+          >
+            {/* Icon container */}
+            <div
+              className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${p.gradient} shadow-md`}
+            >
+              <p.icon size={20} className="text-white" />
+            </div>
 
             {/* Label */}
             <div className="flex-1 text-left">
-              <p className="text-[15px] font-semibold text-gray-800">{p.role}</p>
+              <p className="text-[15px] font-semibold text-gray-700 group-hover:text-gray-900 transition-colors">
+                {p.role}
+              </p>
               <p className="text-xs text-gray-400">{p.desc}</p>
             </div>
 
             {/* Arrow */}
-            <ArrowRight size={16} className="text-orange-300 transition-colors group-hover:text-[#F4620F]" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 group-hover:border-gray-300 group-hover:bg-gray-50 transition-all">
+              <ArrowRight
+                size={14}
+                className="text-gray-300 transition-colors group-hover:text-inherit"
+                style={{ color: 'inherit' }}
+              />
+            </div>
           </motion.button>
         ))}
       </div>
@@ -59,25 +83,48 @@ export default function LoginPage() {
       </div>
 
       {/* ── Email sign-in button ── */}
-      <button
-        onClick={() => navigate('/login/staff')}
-        className="w-full rounded-2xl border border-[#F4620F]/40 bg-white py-3 text-sm font-semibold text-[#F4620F] transition hover:bg-orange-50 active:scale-[0.99]"
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4, duration: 0.4 }}
       >
-        Sign in with Email
-      </button>
+        <button
+          onClick={() => navigate('/staff/login')}
+          className="group relative w-full overflow-hidden rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-600 shadow-sm hover:bg-gray-50 hover:text-gray-800 hover:border-gray-300 active:scale-[0.99] transition-all duration-300"
+        >
+          <span className="flex items-center justify-center gap-2">
+            <Sparkles size={14} />
+            Sign in with Email
+          </span>
+        </button>
+      </motion.div>
 
       {/* ── Warning ── */}
-      <p className="mt-5 text-center text-[13px] font-semibold text-[#F4620F]">
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5, duration: 0.5 }}
+        className="mt-6 text-center text-[13px] font-medium text-amber-600/80"
+      >
         🔒 Do not share your login credentials.
-      </p>
+      </motion.p>
 
       {/* ── Register link ── */}
-      <p className="mt-3 text-center text-sm text-gray-400">
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.6, duration: 0.5 }}
+        className="mt-3 text-center text-sm text-gray-500"
+      >
         Don't have an account?{' '}
-        <a href="/register" className="font-semibold text-[#F4620F] hover:underline">
+        <a
+          href="/register"
+          className="font-semibold text-orange-600 hover:text-orange-700 hover:underline transition-colors"
+        >
           Register
         </a>
-      </p>
+      </motion.p>
     </AuthLayout>
   );
 }
+
