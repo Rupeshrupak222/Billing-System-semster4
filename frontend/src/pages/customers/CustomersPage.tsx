@@ -7,7 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { formatCurrency } from '@/lib/utils';
 import { customerApi } from '@/lib/api';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
 import CustomerFormModal from './components/CustomerFormModal';
+import CustomerViewModal from './components/CustomerViewModal';
 
 interface Customer {
   id: string;
@@ -195,6 +197,8 @@ export default function CustomersPage() {
   const [showForm, setShowForm]       = useState(false);
   const [showImport, setShowImport]   = useState(false);
   const [selected, setSelected]       = useState<Customer | null>(null);
+  const [viewCustomerId, setViewCustomerId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
@@ -225,13 +229,18 @@ export default function CustomersPage() {
   const handleEdit   = (c: Customer) => { setSelected(c); setShowForm(true); };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this customer?')) return;
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await customerApi.delete(id);
-      setCustomers((prev) => prev.filter((c) => c.id !== id));
-    } catch {
-      alert('Failed to delete customer.');
-      // Consider using toast.error for consistent error messages
+      await customerApi.delete(deleteConfirmId);
+      setCustomers((prev) => prev.filter((c) => c.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete customer.');
+      setDeleteConfirmId(null);
     }
   };
 
@@ -345,7 +354,7 @@ export default function CustomersPage() {
                       </td>
                       <td className="py-3">
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => alert('View customer details (Not implemented yet)')}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setViewCustomerId(customer.id)}>
                             <Eye size={14} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(customer)}>
@@ -373,6 +382,18 @@ export default function CustomersPage() {
       {showImport && (
         <ImportModal onClose={() => setShowImport(false)} onImported={fetchCustomers} />
       )}
+
+      {viewCustomerId && (
+        <CustomerViewModal customerId={viewCustomerId} onClose={() => setViewCustomerId(null)} />
+      )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Customer"
+        message="Are you sure you want to delete this customer? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

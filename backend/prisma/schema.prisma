@@ -8,9 +8,8 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// ==================== COMPANY ====================
 model Company {
-  id              String   @id @default(uuid())
+  id              String           @id @default(uuid())
   name            String
   email           String?
   phone           String?
@@ -29,62 +28,59 @@ model Company {
   upiId           String?
   razorpayKeyId   String?
   razorpaySecret  String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  users           User[]
-  customers       Customer[]
-  products        Product[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  auditLogs       AuditLog[]
   categories      Category[]
+  customers       Customer[]
+  expenses        Expense[]
+  invoiceSettings InvoiceSettings?
   invoices        Invoice[]
   payments        Payment[]
-  expenses        Expense[]
+  products        Product[]
   purchases       Purchase[]
-  suppliers       Supplier[]
-  auditLogs       AuditLog[]
-  invoiceSettings InvoiceSettings?
-  students        Student[]
   studentFees     StudentFee[]
+  students        Student[]
+  suppliers       Supplier[]
+  users           User[]
 
   @@map("companies")
 }
 
-// ==================== USER & AUTH ====================
 model User {
-  id                  String    @id @default(uuid())
+  id                  String     @id @default(uuid())
   name                String
-  email               String    @unique
+  email               String     @unique
   password            String
   phone               String?
-  role                String    @default("EMPLOYEE")
+  role                String     @default("EMPLOYEE")
   avatar              String?
-  isActive            Boolean   @default(true)
-  failedLoginAttempts Int       @default(0)
-  lockoutUntil        DateTime?
-  lastLoginAt         DateTime?
+  isActive            Boolean    @default(true)
   companyId           String
-  company             Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-
-  sessions            Session[]
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  failedLoginAttempts Int        @default(0)
+  lastLoginAt         DateTime?
+  lockoutUntil        DateTime?
   auditLogs           AuditLog[]
+  sessions            Session[]
+  company             Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("users")
 }
 
 model Session {
-  id              String   @id @default(uuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshToken    String
-  tokenHash       String?
-  deviceInfo      String?
-  ipAddress       String?
-  isActive        Boolean  @default(true)
-  lastActivity    DateTime @default(now())
-  expiresAt       DateTime
-  createdAt       DateTime @default(now())
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  deviceInfo   String?
+  ipAddress    String?
+  isActive     Boolean  @default(true)
+  lastActivity DateTime @default(now())
+  tokenHash    String?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
 }
@@ -102,9 +98,8 @@ model ForceLogoutRegistry {
   @@map("force_logout_registry")
 }
 
-// ==================== CUSTOMER ====================
 model Customer {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String
   company     String?
   email       String?
@@ -115,88 +110,83 @@ model Customer {
   city        String?
   state       String?
   pincode     String?
-  outstanding Float    @default(0)
+  outstanding Float     @default(0)
   notes       String?
   companyId   String
-  companyRef  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  companyRef  Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   invoices    Invoice[]
   payments    Payment[]
 
   @@map("customers")
 }
 
-// ==================== PRODUCT ====================
 model Category {
   id          String    @id @default(uuid())
   name        String
   description String?
   companyId   String
+  createdAt   DateTime  @default(now())
   company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   products    Product[]
-  createdAt   DateTime  @default(now())
 
   @@map("categories")
 }
 
 model Product {
-  id                String   @id @default(uuid())
+  id                String        @id @default(uuid())
   name              String
   sku               String?
   barcode           String?
   description       String?
   category          String?
   categoryId        String?
-  categoryRef       Category? @relation(fields: [categoryId], references: [id])
   brand             String?
   hsnCode           String?
-  gstPercent        Float    @default(18)
-  purchasePrice     Float    @default(0)
-  sellingPrice      Float    @default(0)
-  stock             Int      @default(0)
-  lowStockThreshold Int      @default(10)
-  unit              String?  @default("pcs")
+  gstPercent        Float         @default(18)
+  purchasePrice     Float         @default(0)
+  sellingPrice      Float         @default(0)
+  stock             Int           @default(0)
+  lowStockThreshold Int           @default(10)
+  unit              String?       @default("pcs")
   warehouse         String?
   images            String[]
-  isActive          Boolean  @default(true)
+  isActive          Boolean       @default(true)
   companyId         String
-  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
   invoiceItems      InvoiceItem[]
+  categoryRef       Category?     @relation(fields: [categoryId], references: [id])
+  company           Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("products")
 }
 
-// ==================== INVOICE ====================
 model Invoice {
-  id            String   @id @default(uuid())
-  invoiceNumber String   @unique
-  type          String   @default("TAX_INVOICE")
-  status        String   @default("PENDING")
+  id            String        @id @default(uuid())
+  invoiceNumber String        @unique
+  type          String        @default("TAX_INVOICE")
+  status        String        @default("PENDING")
   customerId    String
-  customer      Customer @relation(fields: [customerId], references: [id])
   companyId     String
-  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  subtotal      Float    @default(0)
-  gstAmount     Float    @default(0)
-  discount      Float    @default(0)
-  shipping      Float    @default(0)
-  roundOff      Float    @default(0)
-  total         Float    @default(0)
-  paidAmount    Float    @default(0)
+  subtotal      Float         @default(0)
+  gstAmount     Float         @default(0)
+  discount      Float         @default(0)
+  shipping      Float         @default(0)
+  roundOff      Float         @default(0)
+  total         Float         @default(0)
+  paidAmount    Float         @default(0)
   notes         String?
   terms         String?
   dueDate       DateTime?
   qrCode        String?
   digitalSign   String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
   items         InvoiceItem[]
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer      Customer      @relation(fields: [customerId], references: [id])
   payments      Payment[]
 
   @@map("invoices")
@@ -205,9 +195,7 @@ model Invoice {
 model InvoiceItem {
   id          String   @id @default(uuid())
   invoiceId   String
-  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   productId   String?
-  product     Product? @relation(fields: [productId], references: [id])
   description String
   quantity    Float
   price       Float
@@ -216,31 +204,31 @@ model InvoiceItem {
   amount      Float    @default(0)
   total       Float    @default(0)
   createdAt   DateTime @default(now())
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id])
 
   @@map("invoice_items")
 }
 
-// ==================== PAYMENT ====================
 model Payment {
-  id          String   @id @default(uuid())
-  invoiceId   String?
-  invoice     Invoice? @relation(fields: [invoiceId], references: [id])
-  customerId  String?
-  customer    Customer? @relation(fields: [customerId], references: [id])
-  companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  amount      Float
-  method      String   @default("CASH")
-  reference   String?
-  notes       String?
-  status      String   @default("COMPLETED")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String    @id @default(uuid())
+  invoiceId  String?
+  customerId String?
+  companyId  String
+  amount     Float
+  method     String    @default("CASH")
+  reference  String?
+  notes      String?
+  status     String    @default("COMPLETED")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  invoice    Invoice?  @relation(fields: [invoiceId], references: [id])
 
   @@map("payments")
 }
 
-// ==================== EXPENSE ====================
 model Expense {
   id          String   @id @default(uuid())
   category    String
@@ -252,16 +240,15 @@ model Expense {
   receipt     String?
   notes       String?
   companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("expenses")
 }
 
-// ==================== PURCHASE & SUPPLIER ====================
 model Supplier {
-  id          String   @id @default(uuid())
+  id          String     @id @default(uuid())
   name        String
   company     String?
   email       String?
@@ -270,108 +257,104 @@ model Supplier {
   address     String?
   city        String?
   state       String?
-  outstanding Float    @default(0)
+  outstanding Float      @default(0)
   companyId   String
-  companyRef  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   purchases   Purchase[]
+  companyRef  Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("suppliers")
 }
 
 model Purchase {
-  id            String   @id @default(uuid())
+  id             String   @id @default(uuid())
   purchaseNumber String?
-  supplierId    String
-  supplier      Supplier @relation(fields: [supplierId], references: [id])
-  companyId     String
-  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  subtotal      Float    @default(0)
-  gstAmount     Float    @default(0)
-  total         Float    @default(0)
-  status        String   @default("PENDING")
-  notes         String?
-  date          DateTime @default(now())
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  supplierId     String
+  companyId      String
+  subtotal       Float    @default(0)
+  gstAmount      Float    @default(0)
+  total          Float    @default(0)
+  status         String   @default("PENDING")
+  notes          String?
+  date           DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  supplier       Supplier @relation(fields: [supplierId], references: [id])
 
   @@map("purchases")
 }
 
-// ==================== STUDENT / FEE MANAGEMENT (School Billing) ====================
 model Student {
-  id          String   @id @default(uuid())
+  id          String       @id @default(uuid())
   name        String
-  class       String   @default("")
+  class       String       @default("")
   section     String?
   rollNo      String?
   phone       String?
   parentName  String?
   parentPhone String?
   address     String?
-  isActive    Boolean  @default(true)
+  isActive    Boolean      @default(true)
   companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
   fees        StudentFee[]
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("students")
 }
 
 model StudentFee {
-  id          String   @id @default(uuid())
-  studentId   String
-  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  feeType     String   @default("Tuition Fee")
-  amount      Float    @default(0)
-  paidAmount  Float    @default(0)
-  dueDate     DateTime
-  status      String   @default("pending")
-  paidDate    DateTime?
-  paymentRef  String?
-  notes       String?
-  companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id         String    @id @default(uuid())
+  studentId  String
+  feeType    String    @default("Tuition Fee")
+  amount     Float     @default(0)
+  paidAmount Float     @default(0)
+  dueDate    DateTime
+  status     String    @default("pending")
+  paidDate   DateTime?
+  paymentRef String?
+  notes      String?
+  companyId  String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  student    Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("student_fees")
 }
 
-// ==================== AUDIT & SETTINGS ====================
 model AuditLog {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
   companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   action    String
   entity    String
   entityId  String?
   details   Json?
   createdAt DateTime @default(now())
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
 
   @@map("audit_logs")
 }
 
 model InvoiceSettings {
-  id              String  @id @default(uuid())
-  companyId       String  @unique
-  company         Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  prefix          String  @default("INV")
-  nextNumber      Int     @default(1)
-  defaultGst      Float   @default(18)
-  dueDays         Int     @default(30)
-  terms           String?
-  notes           String?
-  showQr          Boolean @default(true)
-  showLogo        Boolean @default(true)
-  showSignature   Boolean @default(true)
-  showUpiQr       Boolean @default(true)
+  id            String  @id @default(uuid())
+  companyId     String  @unique
+  prefix        String  @default("INV")
+  nextNumber    Int     @default(1)
+  defaultGst    Float   @default(18)
+  dueDays       Int     @default(30)
+  terms         String?
+  notes         String?
+  showQr        Boolean @default(true)
+  showLogo      Boolean @default(true)
+  showSignature Boolean @default(true)
+  showUpiQr     Boolean @default(true)
+  company       Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@map("invoice_settings")
 }

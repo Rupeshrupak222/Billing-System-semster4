@@ -126,6 +126,7 @@ export interface CreateSupplierPayload {
 
 export const purchaseApi = {
   getAll:          (params?: Record<string, string>) => api.get('/purchases', { params }),
+  getById:         (id: string)                      => api.get(`/purchases/${id}`),
   create:          (payload: CreatePurchasePayload)  => api.post('/purchases', payload),
   updateStatus:    (id: string, status: string)      => api.patch(`/purchases/${id}/status`, { status }),
   delete:          (id: string)                      => api.delete(`/purchases/${id}`),

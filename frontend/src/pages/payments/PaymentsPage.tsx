@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 // import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { paymentApi } from '@/lib/api';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
 import RecordPaymentModal from './components/RecordPaymentModal';
 import {
   Card,
@@ -54,6 +55,7 @@ export default function PaymentsPage() {
   const [fetchError, setFetchError]   = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal]     = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchPayments = useCallback(async () => {
     setLoading(true);
@@ -71,13 +73,19 @@ export default function PaymentsPage() {
 
   useEffect(() => { fetchPayments(); }, [fetchPayments]);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this payment? This will reverse the invoice paid status and customer outstanding.')) return;
+const handleDelete = async (id: string) => {
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await paymentApi.delete(id);
-      setPayments((prev) => prev.filter((p) => p.id !== id));
-    } catch {
-      alert('Failed to delete payment.');
+      await paymentApi.delete(deleteConfirmId);
+      setPayments((prev) => prev.filter((p) => p.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete payment.');
+      setDeleteConfirmId(null);
     }
   };
 
@@ -226,6 +234,14 @@ export default function PaymentsPage() {
           onSaved={fetchPayments}
         />
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Payment"
+        message="Are you sure you want to delete this payment? This will reverse the invoice paid status and customer outstanding."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

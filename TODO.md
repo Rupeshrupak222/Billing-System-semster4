@@ -1,14 +1,12 @@
-# Reports Functionality Implementation - TODO
+# Dark Mode Implementation Progress
 
-## Backend
-- [x] Add `getPurchaseReport`, `getBalanceSheet`, `getCustomerLedger` methods to `report.controller.ts`
-- [x] Add 3 new routes in `report.routes.ts`
+## Files to Edit
 
-## Frontend
-- [x] Add 3 new API methods in `api.ts` (getPurchases, getBalanceSheet, getCustomerLedger)
-- [x] Create `ReportViewModal.tsx` component for displaying report data in a modal
-- [x] Update `ReportsPage.tsx` — make cards clickable, fetch data, show modal with results
-
-## Testing
-- [ ] Restart backend & verify
+- [x] Plan approved by user
+- [x] Edit `frontend/src/components/layout/AdminLayout.tsx` - Add dark mode classes
+- [x] Edit `frontend/src/components/layout/StaffLayout.tsx` - Add dark mode classes
+- [x] Edit `frontend/src/components/layout/DashboardLayout.tsx` - Add dark mode classes
+- [x] Edit `frontend/src/components/layout/AdminSidebar.tsx` - Add dark mode classes
+- [x] Edit `frontend/src/components/layout/StaffSidebar.tsx` - Add dark mode classes
+- [x] All done! Dark mode now applies across the entire page.
 

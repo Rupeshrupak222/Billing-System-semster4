@@ -80,6 +80,32 @@ export class PurchaseController {
     } catch (error) { next(error); }
   }
 
+  async getById(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const purchase = await prisma.purchase.findFirst({
+        where: { id, companyId: req.user!.companyId },
+        include: {
+          supplier: {
+            select: {
+              name: true,
+              company: true,
+              email: true,
+              phone: true,
+              gst: true,
+              address: true,
+              city: true,
+              state: true,
+              outstanding: true,
+            },
+          },
+        },
+      });
+      if (!purchase) throw new AppError('Purchase not found', 404);
+      res.json({ success: true, data: purchase });
+    } catch (error) { next(error); }
+  }
+
   async updateStatus(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;

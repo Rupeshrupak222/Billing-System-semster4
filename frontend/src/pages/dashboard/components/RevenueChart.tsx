@@ -26,9 +26,9 @@ const data = [
 
 export default function RevenueChart() {
   return (
-    <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl">
-      <CardHeader className="border-b border-white/10 px-5 py-4">
-        <CardTitle className="text-sm font-semibold text-gray-800">Revenue Overview</CardTitle>
+    <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl dark:bg-gray-800/90 dark:border-gray-700">
+      <CardHeader className="border-b border-white/10 px-5 py-4 dark:border-gray-700">
+        <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">Revenue Overview</CardTitle>
       </CardHeader>
       <CardContent className="p-5">
         <div className="h-[300px]">
@@ -44,13 +44,20 @@ export default function RevenueChart() {
                   <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="month" className="text-xs" />
+              <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />
+              <XAxis dataKey="month" className="text-xs" tick={{ fill: '#9ca3af' }} />
               <YAxis
                 className="text-xs"
+                tick={{ fill: '#9ca3af' }}
                 tickFormatter={(value) => `₹${(value / 100000).toFixed(0)}L`}
               />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--tooltip-bg, #fff)',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '8px',
+                  color: '#111827',
+                }}
                 formatter={(value: number) =>
                   `₹${value.toLocaleString('en-IN')}`
                 }

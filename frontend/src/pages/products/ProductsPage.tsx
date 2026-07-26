@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 // import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import { productApi } from '@/lib/api';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
 import ProductFormModal from './components/ProductFormModal';
 import {
   Card,
@@ -40,6 +41,7 @@ export default function ProductsPage() {
   const [viewMode, setViewMode]       = useState<'list' | 'grid'>('list');
   const [showForm, setShowForm]       = useState(false);
   const [selected, setSelected]       = useState<Product | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -70,12 +72,18 @@ export default function ProductsPage() {
   const handleEdit = (p: Product) => { setSelected(p); setShowForm(true); };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this product?')) return;
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await productApi.delete(id);
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-    } catch {
-      alert('Failed to delete product.');
+      await productApi.delete(deleteConfirmId);
+      setProducts((prev) => prev.filter((p) => p.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete product.');
+      setDeleteConfirmId(null);
     }
   };
 
@@ -275,6 +283,14 @@ export default function ProductsPage() {
           onSaved={fetchProducts}
         />
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Product"
+        message="Are you sure you want to delete this product? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

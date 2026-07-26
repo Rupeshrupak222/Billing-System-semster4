@@ -48,7 +48,7 @@ export default function StaffDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome card */}
+        {/* Welcome card */}
       <div className="rounded-xl bg-gradient-to-r from-adyapan to-adyapan-600 p-6 text-white">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
@@ -75,12 +75,12 @@ export default function StaffDashboardPage() {
         >
           {stats.map((stat, i) => (
             <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-              <Card className="hover:shadow-md transition-shadow">
+              <Card className="anime-card hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">{stat.title}</p>
-                      <p className="text-2xl font-bold mt-1">{stat.value}</p>
+                      <p className="text-2xl font-bold mt-1 dark:text-gray-100">{stat.value}</p>
                       {stat.sub && <p className="text-xs text-muted-foreground mt-0.5">{stat.sub}</p>}
                     </div>
                     <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${stat.color} text-white`}>
@@ -95,9 +95,9 @@ export default function StaffDashboardPage() {
       )}
 
       {/* Recent invoices */}
-      <Card>
+      <Card className="dark:bg-gray-800 dark:border-gray-700">
         <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="text-base flex items-center gap-2 dark:text-gray-100">
             <FileText size={16} /> Recent Invoices
           </CardTitle>
         </CardHeader>
@@ -111,13 +111,13 @@ export default function StaffDashboardPage() {
           ) : (
             <div className="space-y-3">
               {recentInvoices.map((inv) => (
-                <div key={inv.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                <div key={inv.id} className="flex items-center justify-between py-2 border-b last:border-0 dark:border-gray-700">
                   <div>
-                    <p className="text-sm font-medium font-mono">{inv.invoiceNumber}</p>
+                    <p className="text-sm font-medium font-mono dark:text-gray-200">{inv.invoiceNumber}</p>
                     <p className="text-xs text-muted-foreground">{inv.customer?.name ?? '—'} · {formatDate(inv.createdAt)}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold">{formatCurrency(inv.total)}</p>
+                    <p className="text-sm font-semibold dark:text-gray-100">{formatCurrency(inv.total)}</p>
                     <span className={`text-xs font-medium capitalize ${
                       inv.status === 'PAID'    ? 'text-green-600' :
                       inv.status === 'OVERDUE' ? 'text-red-500'   : 'text-orange-500'
@@ -133,9 +133,9 @@ export default function StaffDashboardPage() {
       {/* Quick links */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: 'Create Invoice',   href: '/staff/invoices',  icon: FileText,    color: 'bg-adyapan' },
-          { label: 'Add Customer',     href: '/staff/customers', icon: Users,       color: 'bg-orange-500' },
-          { label: 'Check Inventory',  href: '/staff/inventory', icon: TrendingUp,  color: 'bg-cyan-500' },
+          { label: 'Create Invoice',   href: '/staff/invoices',  icon: FileText,    color: 'bg-orange-500' },
+          { label: 'Add Customer',     href: '/staff/customers', icon: Users,       color: 'bg-orange-600' },
+          { label: 'Check Inventory',  href: '/staff/inventory', icon: TrendingUp,  color: 'bg-amber-500' },
         ].map((link) => (
           <a key={link.label} href={link.href}
             className={`flex items-center gap-3 rounded-lg ${link.color} px-4 py-3 text-white hover:opacity-90 transition-opacity`}>
