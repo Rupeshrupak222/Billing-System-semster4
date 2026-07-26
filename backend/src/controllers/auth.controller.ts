@@ -8,12 +8,13 @@ export class AuthController {
   async register(req: Request, res: Response, next: NextFunction) {
     try {
       const { name, email, password, companyName, phone } = req.body;
-      const result = await authService.register({ name, email, password, companyName, phone });
+      const options = {
+        deviceInfo: req.headers['user-agent'] || undefined,
+        ipAddress: req.ip || req.socket.remoteAddress || undefined,
+      };
+      const result = await authService.register({ name, email, password, companyName, phone }, options);
 
-      res.status(201).json({
-        success: true,
-        ...result,
-      });
+      res.status(201).json({ success: true, ...result });
     } catch (error) {
       next(error);
     }
@@ -21,37 +22,54 @@ export class AuthController {
 
   async login(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email, password } = req.body;
-      const result = await authService.login(email, password);
+      const { email, password, forceLogin } = req.body;
+      const options = {
+        forceLogin: forceLogin === true,
+        deviceInfo: req.headers['user-agent'] || undefined,
+        ipAddress: req.ip || req.socket.remoteAddress || undefined,
+      };
+      const result = await authService.login(email, password, options);
       res.json({ success: true, ...result });
-    } catch (error) { next(error); }
+    } catch (error) {
+      next(error);
+    }
   }
 
   async loginAsAdmin(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email, password } = req.body;
-      const result = await authService.loginAsAdmin(email, password);
+      const { email, password, forceLogin } = req.body;
+      const options = {
+        forceLogin: forceLogin === true,
+        deviceInfo: req.headers['user-agent'] || undefined,
+        ipAddress: req.ip || req.socket.remoteAddress || undefined,
+      };
+      const result = await authService.loginAsAdmin(email, password, options);
       res.json({ success: true, ...result });
-    } catch (error) { next(error); }
+    } catch (error) {
+      next(error);
+    }
   }
 
   async loginAsStaff(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email, password } = req.body;
-      const result = await authService.loginAsStaff(email, password);
+      const { email, password, forceLogin } = req.body;
+      const options = {
+        forceLogin: forceLogin === true,
+        deviceInfo: req.headers['user-agent'] || undefined,
+        ipAddress: req.ip || req.socket.remoteAddress || undefined,
+      };
+      const result = await authService.loginAsStaff(email, password, options);
       res.json({ success: true, ...result });
-    } catch (error) { next(error); }
+    } catch (error) {
+      next(error);
+    }
   }
 
   async refreshToken(req: Request, res: Response, next: NextFunction) {
     try {
       const { refreshToken } = req.body;
       const result = await authService.refreshToken(refreshToken);
-
-      res.json({
-        success: true,
-        ...result,
-      });
+      res.json({ success: true, ...result });
     } catch (error) {
       next(error);
     }
@@ -60,11 +78,7 @@ export class AuthController {
   async me(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const user = await authService.getProfile(req.user!.id);
-
-      res.json({
-        success: true,
-        user,
-      });
+      res.json({ success: true, user });
     } catch (error) {
       next(error);
     }
@@ -73,11 +87,7 @@ export class AuthController {
   async logout(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       await authService.logout(req.user!.id);
-
-      res.json({
-        success: true,
-        message: 'Logged out successfully',
-      });
+      res.json({ success: true, message: 'Logged out successfully' });
     } catch (error) {
       next(error);
     }
@@ -88,24 +98,16 @@ export class AuthController {
       const { name, email, phone, password } = req.body;
       const adminUser = req.user!;
 
-      // Only admin/owner can add staff
       if (!['OWNER', 'ADMIN'].includes(adminUser.role)) {
         throw new Error('Only admins can add staff members');
       }
 
       const result = await authService.addStaff({
-        name,
-        email,
-        phone,
-        password,
+        name, email, phone, password,
         companyId: adminUser.companyId,
       });
 
-      res.status(201).json({
-        success: true,
-        message: 'Staff member added successfully',
-        user: result,
-      });
+      res.status(201).json({ success: true, message: 'Staff member added successfully', user: result });
     } catch (error) {
       next(error);
     }

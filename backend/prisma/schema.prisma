@@ -51,34 +51,55 @@ model Company {
 
 // ==================== USER & AUTH ====================
 model User {
-  id          String   @id @default(uuid())
-  name        String
-  email       String   @unique
-  password    String
-  phone       String?
-  role        String   @default("EMPLOYEE")
-  avatar      String?
-  isActive    Boolean  @default(true)
-  companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                  String    @id @default(uuid())
+  name                String
+  email               String    @unique
+  password            String
+  phone               String?
+  role                String    @default("EMPLOYEE")
+  avatar              String?
+  isActive            Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockoutUntil        DateTime?
+  lastLoginAt         DateTime?
+  companyId           String
+  company             Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  sessions    Session[]
-  auditLogs   AuditLog[]
+  sessions            Session[]
+  auditLogs           AuditLog[]
 
   @@map("users")
 }
 
 model Session {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshToken String
-  expiresAt    DateTime
-  createdAt    DateTime @default(now())
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshToken    String
+  tokenHash       String?
+  deviceInfo      String?
+  ipAddress       String?
+  isActive        Boolean  @default(true)
+  lastActivity    DateTime @default(now())
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
 
   @@map("sessions")
+}
+
+model ForceLogoutRegistry {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String
+  reason    String   @default("NEW_DEVICE_LOGIN")
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@map("force_logout_registry")
 }
 
 // ==================== CUSTOMER ====================
