@@ -151,23 +151,23 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-violet-200 bg-gradient-to-r from-white to-slate-50 px-4 dark:border-violet-900/50 dark:from-gray-950 dark:to-slate-900 md:px-6">
+    <header className="flex h-16 items-center justify-between border-b border-adyapan-200/30 bg-gradient-to-r from-white to-slate-50 px-4 dark:border-adyapan-900/30 dark:from-gray-950 dark:to-slate-900 md:px-6">
       <div className="flex items-center gap-3">
         <button onClick={onMenuClick} className="md:hidden">
           <Menu size={20} />
         </button>
-        <h2 className="text-lg font-bold text-violet-700 dark:text-violet-400">Adyapan Billing System</h2>
+        <h2 className="text-lg font-bold text-adyapan-600 dark:text-adyapan-400">Adyapan Billing System</h2>
       </div>
 
       <div className="flex items-center gap-2">
         {/* Theme toggle */}
-        <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="text-gray-500 hover:text-violet-600 dark:text-gray-400 dark:hover:text-violet-400">
+        <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="text-gray-500 hover:text-adyapan-600 dark:text-gray-400 dark:hover:text-adyapan-400">
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </Button>
 
         {/* Notification Bell */}
         <div className="relative" ref={panelRef}>
-          <Button variant="ghost" size="icon" className="relative text-gray-500 hover:text-violet-600 dark:text-gray-400 dark:hover:text-violet-400" onClick={() => setShowNotifications((p) => !p)}>
+          <Button variant="ghost" size="icon" className="relative text-gray-500 hover:text-adyapan-600 dark:text-gray-400 dark:hover:text-adyapan-400" onClick={() => setShowNotifications((p) => !p)}>
             <Bell size={18} />
             {unreadCount > 0 && (
               <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
@@ -184,7 +184,7 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
                   {unreadCount > 0 && <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-600 dark:bg-red-900/20 dark:text-red-400">{unreadCount} new</span>}
                 </div>
                 <div className="flex items-center gap-1">
-                  {unreadCount > 0 && <button onClick={markAllRead} className="text-xs text-violet-600 hover:underline dark:text-violet-400">Mark all read</button>}
+                  {unreadCount > 0 && <button onClick={markAllRead} className="text-xs text-adyapan-600 hover:underline dark:text-adyapan-400">Mark all read</button>}
                   <button onClick={() => setShowNotifications(false)} className="ml-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"><X size={14} /></button>
                 </div>
               </div>
@@ -225,7 +225,8 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
               <div className="hidden text-right sm:block">
                 <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{user?.name}</p>
                 <p className="text-xs capitalize text-gray-500 dark:text-gray-400">{user?.role?.toLowerCase()}</p>
-              </div>              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-sm font-bold text-white shadow-md shadow-violet-500/30 ring-2 ring-white/50 dark:ring-slate-800/50">
+              </div>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-adyapan-500 to-adyapan-600 text-sm font-bold text-white shadow-md shadow-adyapan-500/30 ring-2 ring-white/50 dark:ring-slate-800/50">
                 {user?.name?.charAt(0)?.toUpperCase()}
               </div>
             </div>

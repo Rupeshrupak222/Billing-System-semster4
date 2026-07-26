@@ -9,6 +9,7 @@ router.use(authenticate);
 
 router.get('/',                 controller.getAll);
 router.get('/suppliers',        controller.getSuppliers);
+router.get('/:id',              controller.getById);
 router.post('/suppliers',       controller.createSupplier);
 router.post('/',                controller.create);
 router.patch('/:id/status',     controller.updateStatus);

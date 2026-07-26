@@ -117,6 +117,12 @@ export class ProductController {
         throw new AppError('Product not found', 404);
       }
 
+      // Remove product reference from invoice items before deleting
+      await prisma.invoiceItem.updateMany({
+        where: { productId: id },
+        data: { productId: null },
+      });
+
       await prisma.product.delete({ where: { id } });
 
       res.json({ success: true, message: 'Product deleted' });

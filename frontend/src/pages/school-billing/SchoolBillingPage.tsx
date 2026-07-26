@@ -126,6 +126,14 @@ function CollectFeeModal({
       };
       await paymentApi.create(paymentPayload);
 
+      // Also create a StudentFee record so it shows up in the fee records table
+      await studentApi.createFee({
+        studentId: sid,
+        feeType,
+        amount: amtNum,
+        dueDate,
+      });
+
       onSaved();
       onClose();
     } catch (err: any) {
