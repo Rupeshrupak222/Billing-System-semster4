@@ -8,7 +8,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
       className={cn(
         'rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl text-card-foreground shadow-lg hover:shadow-2xl transition-all duration-300 relative overflow-hidden group',
         'before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:pointer-events-none',
-        'after:absolute after:inset-0 after:bg-gradient-to-tl after:from-purple-500/5 after:via-transparent after:to-transparent after:pointer-events-none',
+        'after:absolute after:inset-0 after:bg-gradient-to-tl after:from-orange-500/5 after:via-transparent after:to-transparent after:pointer-events-none',
         className
       )}
       {...props}

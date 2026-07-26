@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { errorHandler } from './middleware/errorHandler';
 import { authRoutes } from './routes/auth.routes';
+import { userRoutes } from './routes/user.routes';
 import { customerRoutes } from './routes/customer.routes';
 import { productRoutes } from './routes/product.routes';
 import { invoiceRoutes } from './routes/invoice.routes';
@@ -31,7 +32,7 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
+  max: 1000, // Increased for development
   message: 'Too many requests from this IP, please try again later.',
 });
 app.use('/api/', limiter);
@@ -47,6 +48,7 @@ app.get('/api/health', (_, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/invoices', invoiceRoutes);
