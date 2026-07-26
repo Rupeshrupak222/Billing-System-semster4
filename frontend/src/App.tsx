@@ -28,6 +28,7 @@ import ReportsPage         from '@/pages/reports/ReportsPage';
 import SettingsPage        from '@/pages/settings/SettingsPage';
 import StaffManagementPage from '@/pages/staff/StaffManagementPage';
 import SchoolBillingPage   from '@/pages/school-billing/SchoolBillingPage';
+import AdminProfilePage    from '@/pages/profile/AdminProfilePage';
 
 // Staff-specific pages (no delete, restricted UI)
 import StaffDashboardPage  from '@/pages/dashboard/StaffDashboardPage';
@@ -76,6 +77,7 @@ function App() {
             <Route path="reports"       element={<ReportsPage />} />
             <Route path="staff"         element={<StaffManagementPage />} />
             <Route path="settings"      element={<SettingsPage />} />
+            <Route path="profile"      element={<AdminProfilePage />} />
           </Route>
 
           {/* ── Staff routes ─────────────────────────────────────── */}

@@ -82,7 +82,9 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
         });
         success++;
       } catch { failed++; }
+      // TODO: Log the error for debugging purposes
     }
+    // Consider showing a more detailed error message for failed rows if possible
     setResults({ success, failed });
     setImporting(false);
     if (success > 0) onImported();
@@ -229,6 +231,7 @@ export default function CustomersPage() {
       setCustomers((prev) => prev.filter((c) => c.id !== id));
     } catch {
       alert('Failed to delete customer.');
+      // Consider using toast.error for consistent error messages
     }
   };
 
@@ -342,7 +345,7 @@ export default function CustomersPage() {
                       </td>
                       <td className="py-3">
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => alert('View customer details (Not implemented yet)')}>
                             <Eye size={14} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(customer)}>

@@ -1,15 +1,20 @@
 import { Router } from 'express';
 import { UserController } from '../controllers/user.controller';
-import { authenticate } from '../middleware/auth';
-import { adminMiddleware } from '../middleware/admin.middleware';
+import { authenticate, authorize } from '../middleware/auth';
 
 const router = Router();
 const controller = new UserController();
 
-// Get all staff members (admin only)
-router.get('/staff', authenticate, adminMiddleware, controller.getStaffMembers);
+router.use(authenticate);
 
-// Delete a user (admin only)
-router.delete('/:id', authenticate, adminMiddleware, controller.deleteUser);
+// Profile (for any authenticated user)
+router.put('/profile', controller.updateProfile);
+
+// Admin-only staff management
+router.get('/', authorize('OWNER', 'ADMIN'), controller.getAll);
+router.post('/', authorize('OWNER', 'ADMIN'), controller.create);
+router.patch('/:id/status', authorize('OWNER', 'ADMIN'), controller.updateStatus);
+router.delete('/:id', authorize('OWNER', 'ADMIN'), controller.delete);
 
 export { router as userRoutes };
+

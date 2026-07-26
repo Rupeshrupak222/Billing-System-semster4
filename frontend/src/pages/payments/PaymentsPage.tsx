@@ -3,10 +3,17 @@ import { motion } from 'framer-motion';
 import { Plus, Search, CreditCard, Banknote, Smartphone, Building2, FileText, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+// import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { paymentApi } from '@/lib/api';
 import RecordPaymentModal from './components/RecordPaymentModal';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 interface Payment {
   id: string;
@@ -91,8 +98,8 @@ export default function PaymentsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Payments</h1>
-          <p className="text-sm text-muted-foreground">Track and manage payments</p>
+          <h1 className="text-xl font-bold text-gray-900">Payments</h1>
+          <p className="text-sm text-gray-500">Track and manage payments</p>
         </div>
         <Button size="sm" className="bg-adyapan hover:bg-adyapan-600" onClick={() => setShowModal(true)}>
           <Plus size={16} className="mr-2" /> Record Payment

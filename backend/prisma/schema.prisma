@@ -43,6 +43,8 @@ model Company {
   suppliers       Supplier[]
   auditLogs       AuditLog[]
   invoiceSettings InvoiceSettings?
+  students        Student[]
+  studentFees     StudentFee[]
 
   @@map("companies")
 }
@@ -275,6 +277,48 @@ model Purchase {
   updatedAt     DateTime @updatedAt
 
   @@map("purchases")
+}
+
+// ==================== STUDENT / FEE MANAGEMENT (School Billing) ====================
+model Student {
+  id          String   @id @default(uuid())
+  name        String
+  class       String   @default("")
+  section     String?
+  rollNo      String?
+  phone       String?
+  parentName  String?
+  parentPhone String?
+  address     String?
+  isActive    Boolean  @default(true)
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  fees        StudentFee[]
+
+  @@map("students")
+}
+
+model StudentFee {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeType     String   @default("Tuition Fee")
+  amount      Float    @default(0)
+  paidAmount  Float    @default(0)
+  dueDate     DateTime
+  status      String   @default("pending")
+  paidDate    DateTime?
+  paymentRef  String?
+  notes       String?
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("student_fees")
 }
 
 // ==================== AUDIT & SETTINGS ====================

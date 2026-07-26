@@ -3,11 +3,18 @@ import { motion } from 'framer-motion';
 import { Plus, Search, Download, FileText, Eye, Printer, Share2, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+// import { Card, CardContent } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { invoiceApi } from '@/lib/api';
 import InvoiceViewModal from './components/InvoiceViewModal';
 import CreateInvoiceModal from './components/CreateInvoiceModal';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 // Shape returned by the backend
 export interface Invoice {
@@ -30,7 +37,6 @@ export interface Invoice {
     name: string;
     company?: string;
     phone?: string;
-    email?: string;
     gst?: string;
     address?: string;
     city?: string;
@@ -164,8 +170,8 @@ export default function InvoicesPage() {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Invoices</h1>
-          <p className="text-sm text-muted-foreground">Create and manage invoices</p>
+          <h1 className="text-xl font-bold text-gray-900">Invoices</h1>
+          <p className="text-sm text-gray-500">Create and manage invoices</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExport} disabled={filteredInvoices.length === 0}>

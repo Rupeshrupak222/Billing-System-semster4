@@ -35,6 +35,9 @@ interface CustomerFormModalProps {
   onSaved: () => void;
 }
 
+const labelCls = 'text-xs font-medium text-gray-600';
+const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-violet-400 focus-visible:border-violet-400';
+
 export default function CustomerFormModal({ customer, onClose, onSaved }: CustomerFormModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -80,7 +83,7 @@ export default function CustomerFormModal({ customer, onClose, onSaved }: Custom
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 p-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label className={labelCls}>Customer Name *</Label>
@@ -147,7 +150,7 @@ export default function CustomerFormModal({ customer, onClose, onSaved }: Custom
             </Button>
             <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600" disabled={submitting}>
               {submitting
-                ? <><Loader2 size={14} className="mr-2 animate-spin" />Saving…</>
+                ? <><Loader2 size={14} className="mr-2 animate-spin" />Saving...</>
                 : customer ? 'Update Customer' : 'Create Customer'}
             </Button>
           </div>
@@ -156,3 +159,4 @@ export default function CustomerFormModal({ customer, onClose, onSaved }: Custom
     </div>
   );
 }
+

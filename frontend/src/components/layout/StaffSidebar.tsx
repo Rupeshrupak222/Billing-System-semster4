@@ -25,42 +25,36 @@ export default function StaffSidebar({ isOpen, onClose }: StaffSidebarProps) {
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={onClose} />
       )}
       <aside className={cn(
-        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-card border-r border-border transition-transform duration-200 ease-in-out md:relative md:translate-x-0',
+        'fixed inset-y-0 left-0 z-50 flex w-52 flex-col bg-white border-r border-gray-200 transition-transform duration-200 md:relative md:translate-x-0 shadow-lg',
         isOpen ? 'translate-x-0' : '-translate-x-full'
       )}>
         {/* Logo */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900">
-              <UserCheck size={16} className="text-orange-600 dark:text-orange-400" />
-            </div>
-            <div>
-              <span className="text-lg font-bold text-foreground">Adyapan</span>
-              <span className="ml-2 rounded bg-green-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-green-600 dark:text-green-400">
-                STAFF
-              </span>
-            </div>
+        <div className="flex h-14 items-center gap-2.5 border-b border-gray-200 px-5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 text-white">
+            <UserCheck size={16} />
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors md:hidden">
+          <span className="text-[13px] font-black tracking-widest text-gray-800">ADYAPAN</span>
+          <span className="ml-auto rounded bg-cyan-100 px-1.5 py-0.5 text-[10px] font-bold text-cyan-700">STAFF</span>
+          <button onClick={onClose} className="ml-1 text-gray-400 hover:text-gray-600 transition-colors md:hidden">
             <X size={15} />
           </button>
         </div>
 
         {/* Nav */}
-        <nav className="mt-4 flex flex-col gap-1 px-3 flex-1">
+        <nav className="mt-4 flex flex-1 flex-col gap-1 px-3">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               onClick={onClose}
               className={({ isActive }) => cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                isActive 
-                  ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400' 
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                isActive
+                  ? 'bg-gradient-to-r from-cyan-600 to-blue-500 text-white font-semibold shadow-md'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-cyan-700'
               )}
             >
               <item.icon size={18} />
@@ -70,10 +64,10 @@ export default function StaffSidebar({ isOpen, onClose }: StaffSidebarProps) {
         </nav>
 
         {/* Logout */}
-        <div className="px-3 pb-4">
+        <div className="border-t border-gray-200 p-3">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500 transition-all duration-200 hover:bg-red-50 hover:text-red-600"
           >
             <LogOut size={18} />
             Logout
