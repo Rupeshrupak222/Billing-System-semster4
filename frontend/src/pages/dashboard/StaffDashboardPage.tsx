@@ -75,7 +75,7 @@ export default function StaffDashboardPage() {
         >
           {stats.map((stat, i) => (
             <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-              <Card className="anime-card hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
+              <Card className="anime-card shadow-md hover:shadow-lg hover:scale-[1.04] transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
                     <div>

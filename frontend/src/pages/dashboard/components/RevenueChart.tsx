@@ -26,7 +26,7 @@ const data = [
 
 export default function RevenueChart() {
   return (
-    <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-xl backdrop-blur-xl dark:bg-gray-800/90 dark:border-gray-700">
+    <Card className="anime-card border-white/20 bg-gradient-to-br from-white/15 to-white/5 shadow-2xl backdrop-blur-xl dark:bg-gray-800/90 dark:border-gray-700">
       <CardHeader className="border-b border-white/10 px-5 py-4 dark:border-gray-700">
         <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">Revenue Overview</CardTitle>
       </CardHeader>

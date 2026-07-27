@@ -84,19 +84,20 @@ export default function StaffLoginPage() {
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between items-center h-14">
             {/* Logo Section */}
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 overflow-hidden rounded-full shadow-lg ring-2 ring-orange-200">
+            <div className="flex items-center gap-2">
+              <div className="h-9 w-9 overflow-hidden rounded-full shadow-lg ring-2 ring-orange-200">
                 <img
                   src="/adyapan-logo.png"
                   alt="Adyapan"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div>
-                <span className="text-lg font-black text-gray-900 tracking-tight block">ADYAPAN</span>
-                <span className="text-xs text-gray-500 font-medium">Billing System</span>
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-black text-gray-900 tracking-tight">ADYAPAN</span>
+                <span className="text-lg text-gray-400 font-black">•</span>
+                <span className="text-lg font-black text-gray-900 tracking-tight">Billing System</span>
               </div>
             </div>
 
@@ -120,7 +121,7 @@ export default function StaffLoginPage() {
       </nav>
 
       {/* Main Content */}
-      <div className="flex flex-1 pt-16">
+      <div className="flex flex-1 pt-14">
         {/* Left Panel - Design Image */}
         <div 
           className="hidden lg:flex w-1/2 flex-col items-center justify-center relative overflow-hidden bg-gradient-to-br from-orange-50 to-orange-100"

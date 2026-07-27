@@ -33,11 +33,11 @@ export default function StaffSidebar({ isOpen, onClose }: StaffSidebarProps) {
       )}>
         {/* Logo */}
         <div className="flex h-14 items-center gap-2.5 border-b border-gray-200 dark:border-gray-700 px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-adyapan-500 to-adyapan-600 text-white">
             <UserCheck size={16} />
           </div>
           <span className="text-[13px] font-black tracking-widest text-gray-800 dark:text-gray-100">ADYAPAN</span>
-          <span className="ml-auto rounded bg-cyan-100 px-1.5 py-0.5 text-[10px] font-bold text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300">STAFF</span>
+          <span className="ml-auto rounded bg-adyapan-100 px-1.5 py-0.5 text-[10px] font-bold text-adyapan-700 dark:bg-adyapan-900/40 dark:text-adyapan-300">STAFF</span>
           <button onClick={onClose} className="ml-1 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors md:hidden">
             <X size={15} />
           </button>
@@ -53,8 +53,8 @@ export default function StaffSidebar({ isOpen, onClose }: StaffSidebarProps) {
               className={({ isActive }) => cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-gradient-to-r from-cyan-600 to-blue-500 text-white font-semibold shadow-md'
-                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-cyan-700 dark:hover:text-cyan-400'
+                  ? 'bg-gradient-to-r from-adyapan-600 to-adyapan-500 text-white font-semibold shadow-md'
+                  : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-adyapan-700 dark:hover:text-adyapan-400'
               )}
             >
               <item.icon size={18} />

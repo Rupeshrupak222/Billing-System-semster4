@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
+import { NotificationController } from './notification.controller';
 
 export class InvoiceController {
   async getAll(req: AuthRequest, res: Response, next: NextFunction) {
@@ -163,6 +164,16 @@ export class InvoiceController {
       if (!invoice) {
         throw new AppError('Failed to generate unique invoice number after multiple attempts', 500);
       }
+
+      // Create notification for admin about new pending invoice
+      NotificationController.create({
+        companyId: req.user!.companyId,
+        targetRole: 'ADMIN',
+        type: 'invoice',
+        title: 'New Invoice Created',
+        body: `Invoice ${invoice.invoiceNumber} created for ${invoice.customer?.name || 'N/A'} - ${Math.round(invoice.total).toLocaleString()}`,
+        metadata: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, total: invoice.total },
+      }).catch(() => {});
 
       res.status(201).json({ success: true, data: invoice });
     } catch (error) {

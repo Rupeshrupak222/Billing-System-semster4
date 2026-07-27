@@ -1,14 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   TrendingUp, Users, Package, FileText,
   IndianRupee, AlertTriangle, ArrowUpRight,
   ArrowDownRight, UserCheck, BarChart3, Plus, CalendarDays,
-  ShoppingCart,
+  ShoppingCart, ExternalLink, ChevronRight,
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 import { formatCurrency } from '@/lib/utils';
+import { reportApi } from '@/lib/api';
 import RevenueChart from './components/RevenueChart';
 import TopCustomers from './components/TopCustomers';
 import RecentTransactions from './components/RecentTransactions';
@@ -30,14 +33,25 @@ const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { st
 const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
 
 export default function AdminDashboardPage() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('Your Orders');
   const [showQuickBillModal, setShowQuickBillModal] = useState(false);
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
   const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-  // Placeholder for fetching real dashboard data
-  const fetchDashboardData = useCallback(() => {
-    // TODO: Fetch stats from API: /api/reports/dashboard
-    console.log("Fetching/refreshing dashboard data...");
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await reportApi.getDashboard();
+      if (response.data?.success) {
+        setDashboardData(response.data.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -48,6 +62,15 @@ export default function AdminDashboardPage() {
     setShowQuickBillModal(false);
     fetchDashboardData(); // Refresh data after a bill is created
   };
+
+  const reportList = [
+    { name: 'Sales Report', description: 'Detailed sales analysis with GST', icon: TrendingUp, color: '#f97316' },
+    { name: 'Purchase Report', description: 'Purchase orders and supplier bills', icon: Package, color: '#8b5cf6' },
+    { name: 'GST Report', description: 'GSTR-1, GSTR-3B summaries', icon: FileText, color: '#06b6d4' },
+    { name: 'Profit & Loss', description: 'Income vs expenses overview', icon: BarChart3, color: '#10b981' },
+    { name: 'Balance Sheet', description: 'Assets, liabilities and equity', icon: IndianRupee, color: '#f59e0b' },
+    { name: 'Customer Ledger', description: 'Individual customer accounts', icon: Users, color: '#ec4899' },
+  ];
 
   return (
     <div className="space-y-5">
@@ -64,7 +87,7 @@ export default function AdminDashboardPage() {
           <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {stats.slice(0, 4).map((stat) => (
               <motion.div key={stat.title} variants={item}>
-                <Card className="anime-card bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
+                <Card className="anime-card bg-white border border-gray-200 shadow-md hover:shadow-lg hover:scale-[1.04] transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
                   <CardContent className="p-4">
                     <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: stat.gradient }}><stat.icon size={16} /></div>
                     <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{(stat.title.includes('Sales') || stat.title.includes('Revenue') || stat.title.includes('Outstanding') || stat.title.includes('Expenses')) ? formatCurrency(stat.value) : stat.value.toLocaleString()}</p>
@@ -97,7 +120,7 @@ export default function AdminDashboardPage() {
       <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.slice(4).map((stat) => (
           <motion.div key={stat.title} variants={item}>
-            <Card className="anime-card bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
+            <Card className="anime-card bg-white border border-gray-200 shadow-md hover:shadow-lg hover:scale-[1.04] transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
               <CardContent className="p-4">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl text-white" style={{ background: stat.gradient }}><stat.icon size={16} /></div>
                 <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{(stat.title.includes('Expenses') || stat.title.includes('Outstanding')) ? formatCurrency(stat.value) : stat.value.toLocaleString()}</p>
@@ -112,8 +135,12 @@ export default function AdminDashboardPage() {
         ))}
       </motion.div>
 
-      <Card className="anime-card bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 dark:bg-gray-800 dark:border-gray-700">
-        <div className="flex items-center justify-between px-5 pb-0 pt-5"><h2 className="text-base font-bold text-gray-900 dark:text-gray-100">Recent Orders (0)</h2></div>
+      <Card className="bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+        <div className="flex items-center justify-between px-5 pb-0 pt-5">
+          <h2 className="text-base font-bold text-gray-900 dark:text-gray-100">
+            {activeTab === 'Your Orders' ? 'Recent Orders' : activeTab === 'Analytics' ? 'Analytics Overview' : 'Quick Reports'}
+          </h2>
+        </div>
         <div className="mt-3 flex items-center gap-0 border-b border-gray-200 dark:border-gray-700 px-5">
           {tabs.map((tab) => (
             <button key={tab} onClick={() => setActiveTab(tab)} className={`relative pb-2.5 pr-6 text-[13px] font-semibold transition-colors ${activeTab === tab ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}`}>
@@ -121,10 +148,72 @@ export default function AdminDashboardPage() {
             </button>
           ))}
         </div>
-        <RecentTransactions />
-      </Card>
 
-      <div className="grid gap-5 lg:grid-cols-3"><div className="lg:col-span-2"><RevenueChart /></div><div><TopCustomers /></div></div>
+        {/* ── Tab Content ── */}
+        {activeTab === 'Your Orders' && <RecentTransactions />}
+
+        {activeTab === 'Analytics' && (
+          <div className="p-5 space-y-5">
+            {/* Quick Analytics Stats */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { label: 'Today\'s Sales', value: dashboardData?.todaySales ?? 0, icon: TrendingUp, color: '#10b981' },
+                { label: 'Monthly Revenue', value: dashboardData?.monthlySales ?? 0, icon: IndianRupee, color: '#f97316' },
+                { label: 'Yearly Revenue', value: dashboardData?.yearlySales ?? 0, icon: BarChart3, color: '#8b5cf6' },
+                { label: 'Outstanding', value: dashboardData?.outstanding ?? 0, icon: AlertTriangle, color: '#f59e0b' },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800/50 p-4 shadow-sm">
+                  <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ background: stat.color }}>
+                    <stat.icon size={14} />
+                  </div>
+                  <p className="text-base font-bold text-gray-900 dark:text-gray-100">{formatCurrency(stat.value)}</p>
+                  <p className="mt-0.5 text-[11px] text-gray-400">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Charts Section */}
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="lg:col-span-2"><RevenueChart /></div>
+              <div><TopCustomers /></div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'Reports' && (
+          <div className="p-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {reportList.map((report) => (
+                <div
+                  key={report.name}
+                  onClick={() => navigate('/admin/reports')}
+                  className="flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-all hover:border-orange-200 dark:hover:border-orange-500 hover:bg-orange-50/40 dark:hover:bg-orange-900/20 hover:shadow-sm active:scale-[0.98]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg text-white flex-shrink-0" style={{ background: report.color }}>
+                    <report.icon size={16} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100">{report.name}</p>
+                    <p className="text-[11px] text-gray-400 dark:text-gray-500 truncate">{report.description}</p>
+                  </div>
+                  <ChevronRight size={14} className="text-gray-300 dark:text-gray-600 flex-shrink-0" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 flex justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate('/admin/reports')}
+                className="border-gray-200 text-gray-600 hover:border-orange-400 hover:text-orange-600 dark:border-gray-700 dark:text-gray-400"
+              >
+                <ExternalLink size={14} className="mr-1.5" />
+                View Full Reports Page
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
 
       {showQuickBillModal && (
         <QuickBillingModal

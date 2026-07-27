@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
+import { NotificationController } from './notification.controller';
 
 export class CustomerController {
   async getAll(req: AuthRequest, res: Response, next: NextFunction) {
@@ -79,6 +80,16 @@ export class CustomerController {
           companyId: req.user!.companyId,
         },
       });
+
+      // Notify admin about new customer
+      NotificationController.create({
+        companyId: req.user!.companyId,
+        targetRole: 'ADMIN',
+        type: 'customer',
+        title: 'New Customer Added',
+        body: `${customer.name} has been added as a new customer`,
+        metadata: { customerId: customer.id, customerName: customer.name },
+      }).catch(() => {});
 
       res.status(201).json({ success: true, data: customer });
     } catch (error) {

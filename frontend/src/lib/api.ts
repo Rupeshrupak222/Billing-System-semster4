@@ -266,6 +266,25 @@ export const userApi = {
   delete: (id: string) => api.delete(`/users/${id}`),
 };
 
+// ── Notification API ────────────────────────────────────────
+export interface NotificationItem {
+  id: string;
+  companyId: string;
+  targetRole: string;
+  type: string;
+  title: string;
+  body: string;
+  metadata?: any;
+  read: boolean;
+  createdAt: string;
+}
+
+export const notificationApi = {
+  getAll: () => api.get('/notifications'),
+  markAsRead: (id: string) => api.patch(`/notifications/${id}/read`),
+  markAllAsRead: () => api.post('/notifications/read-all'),
+};
+
 // ── Report API ──────────────────────────────────────────────
 export const reportApi = {
   getDashboard: (params?: Record<string, string>) => api.get('/reports/dashboard', { params }),

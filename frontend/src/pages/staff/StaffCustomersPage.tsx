@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import { customerApi } from '@/lib/api';
 import CustomerFormModal from '@/pages/customers/components/CustomerFormModal';
+import CustomerViewModal from '@/pages/customers/components/CustomerViewModal';
 
 interface Customer {
   id: string; name: string; company?: string;
@@ -20,6 +21,7 @@ export default function StaffCustomersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showForm, setShowForm]       = useState(false);
   const [selected, setSelected]       = useState<Customer | null>(null);
+  const [viewCustomerId, setViewCustomerId] = useState<string | null>(null);
 
   const fetchCustomers = useCallback(async () => {
     setLoading(true); setFetchError('');
@@ -113,7 +115,7 @@ export default function StaffCustomersPage() {
                       </td>
                       <td className="py-3">
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8"><Eye size={14} /></Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setViewCustomerId(c.id)}><Eye size={14} /></Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8"
                             onClick={() => { setSelected(c); setShowForm(true); }}>
                             <Edit size={14} />
@@ -132,6 +134,10 @@ export default function StaffCustomersPage() {
 
       {showForm && (
         <CustomerFormModal customer={selected} onClose={() => setShowForm(false)} onSaved={fetchCustomers} />
+      )}
+
+      {viewCustomerId && (
+        <CustomerViewModal customerId={viewCustomerId} onClose={() => setViewCustomerId(null)} />
       )}
     </div>
   );

@@ -12,8 +12,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { productApi, invoiceApi, paymentApi, notificationApi } from '@/lib/api'; // Assuming notificationApi exists
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { notificationApi } from '@/lib/api';
+import type { NotificationItem } from '@/lib/api';
+import { formatDate } from '@/lib/utils';
 
 // Custom hook to handle clicks outside a component
 function useOnClickOutside(ref: React.RefObject<HTMLElement>, handler: (event: MouseEvent | TouchEvent) => void) {
@@ -33,28 +34,8 @@ function useOnClickOutside(ref: React.RefObject<HTMLElement>, handler: (event: M
   }, [ref, handler]);
 }
 
-// Basic types for API responses to avoid using `any`
-interface Product { id: string; name: string; stock: number; lowStockThreshold: number; }
-interface Invoice { id: string; status: 'PENDING' | 'OVERDUE' | 'PAID'; invoiceNumber: string; customer?: { name: string }; total: number; createdAt: string; }
-interface Payment { id: string; amount: number; method: string; customer?: { name: string }; createdAt: string; }
-
-interface ApiResponse<T> {
-  data?: {
-    data?: T[];
-  } | T[];
-}
-
 interface HeaderProps {
   onMenuClick: () => void;
-}
-
-interface NotificationItem {
-  id: string;
-  type: 'low_stock' | 'invoice' | 'payment';
-  title: string;
-  body: string;
-  time: string;
-  read: boolean;
 }
 
 const Header: FC<HeaderProps> = ({ onMenuClick }) => {
@@ -65,6 +46,7 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   useOnClickOutside(panelRef, () => setShowNotifications(false));
 
@@ -74,80 +56,85 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   const fetchNotifications = useCallback(async () => {
-    // In a real app, you'd fetch notifications from a dedicated endpoint.
-    // For now, we'll generate them from other data sources.
-    // Also, the "read" status should come from the backend.
-    const notes: NotificationItem[] = [];
+    setLoading(true);
     try {
-      const results = await Promise.allSettled([
-        productApi.getAll({ limit: '200' }),
-        invoiceApi.getAll(),
-        paymentApi.getAll({ limit: '5' }),
-      ]);
-
-      const [prodRes, invRes, payRes] = results;
-
-      if (prodRes.status === 'fulfilled') {
-        const responseData = (prodRes.value as ApiResponse<Product>).data;
-        const products = (Array.isArray(responseData) ? responseData : responseData?.data) ?? [];
-        products.filter((p) => p.stock <= p.lowStockThreshold).slice(0, 5).forEach((p) => {
-          notes.push({ id: 'ls-' + p.id, type: 'low_stock', title: 'Low Stock Alert', body: `${p.name} has only ${p.stock} left`, time: 'Now', read: false });
-        });
-      }
-      if (invRes.status === 'fulfilled') {
-        const responseData = (invRes.value as ApiResponse<Invoice>).data;
-        const invoices = (Array.isArray(responseData) ? responseData : responseData?.data) ?? [];
-        invoices.filter((inv) => inv.status === 'PENDING' || inv.status === 'OVERDUE').slice(0, 3).forEach((inv) => {
-          notes.push({ id: 'inv-' + inv.id, type: 'invoice', title: inv.status === 'OVERDUE' ? 'Overdue Invoice' : 'Pending Invoice', body: `${inv.invoiceNumber} - ${inv.customer?.name || 'N/A'} - ${formatCurrency(inv.total)}`, time: formatDate(inv.createdAt), read: false });
-        });
-      }
-      if (payRes.status === 'fulfilled') {
-        const responseData = (payRes.value as ApiResponse<Payment>).data;
-        const payments = (Array.isArray(responseData) ? responseData : responseData?.data) ?? [];
-        payments.slice(0, 3).forEach((p) => {
-          notes.push({ id: 'pay-' + p.id, type: 'payment', title: 'Payment Received', body: `${formatCurrency(p.amount)} via ${p.method}${p.customer?.name ? ` from ${p.customer.name}` : ''}`, time: formatDate(p.createdAt), read: false });
-        });
-      }
-      setNotifications(notes);
+      const res = await notificationApi.getAll();
+      const data = res.data?.data ?? [];
+      setNotifications(data);
+      // Initialize readIds from backend read status
+      const readSet = new Set<string>();
+      data.forEach((n: NotificationItem) => {
+        if (n.read) readSet.add(n.id);
+      });
+      setReadIds(readSet);
     } catch (error) {
       console.error("Failed to fetch notifications:", error);
-      // Optionally, show an error message to the user
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
-  }, [fetchNotifications]);
+    // Only fetch notifications if user is authenticated
+    if (user) {
+      fetchNotifications();
+    }
+  }, [user, fetchNotifications]);
 
-  const unreadCount = notifications.filter((n) => !readIds.has(n.id)).length;
+  // Poll for new notifications every 30 seconds
+  useEffect(() => {
+    if (!user) return;
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
+  }, [user, fetchNotifications]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   // Optimistically update UI and then call API
-  const markRead = useCallback((id: string) => {
+  const markRead = useCallback(async (id: string) => {
     if (readIds.has(id)) return; // Already read
 
+    // Optimistic update
     setReadIds((prev) => new Set(prev).add(id));
-    // In a real app, you would call an API to persist this change.
-    // notificationApi.markAsRead(id).catch(() => {
-    //   // If API call fails, revert the state
-    //   setReadIds((prev) => {
-    //     const newSet = new Set(prev);
-    //     newSet.delete(id);
-    //     return newSet;
-    //   });
-    // });
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+
+    try {
+      await notificationApi.markAsRead(id);
+    } catch {
+      // Revert on failure
+      setReadIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(id);
+        return newSet;
+      });
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, read: false } : n))
+      );
+    }
   }, [readIds]);
 
-  const markAllRead = useCallback(() => {
-    const allIds = notifications.map((n) => n.id);
-    setReadIds(new Set(allIds));
-    // In a real app, you would call an API to persist this change.
-    // notificationApi.markAllAsRead(allIds).catch(() => { /* handle error */ });
-  }, [notifications]);
+  const markAllRead = useCallback(async () => {
+    const newReadIds = new Set(notifications.map((n) => n.id));
+    setReadIds(newReadIds);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
 
-  const ICONS: Record<NotificationItem['type'], JSX.Element> = {
+    try {
+      await notificationApi.markAllAsRead();
+    } catch {
+      // Revert on failure
+      setReadIds(new Set());
+      fetchNotifications();
+    }
+  }, [notifications, fetchNotifications]);
+
+  const ICONS: Record<string, JSX.Element> = {
     low_stock: <Package size={14} className="text-orange-500" />,
     invoice: <FileText size={14} className="text-blue-500" />,
     payment: <CreditCard size={14} className="text-green-500" />,
+    customer: <User size={14} className="text-cyan-500" />,
+    staff_activity: <User size={14} className="text-purple-500" />,
   };
 
   return (
@@ -190,24 +177,29 @@ const Header: FC<HeaderProps> = ({ onMenuClick }) => {
               </div>
 
               <div className="max-h-80 overflow-y-auto">
-                {notifications.length === 0 ? (
+                {loading ? (
+                  <div className="flex items-center justify-center py-10 text-gray-400 dark:text-gray-500">
+                    <Bell size={28} className="opacity-30 animate-pulse" />
+                    <p className="mt-2 text-xs">Loading...</p>
+                  </div>
+                ) : notifications.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 text-gray-400 dark:text-gray-500">
                     <Bell size={28} className="opacity-30" />
                     <p className="mt-2 text-xs">No notifications</p>
                   </div>
                 ) : (
                   notifications.map((n) => {
-                    const isRead = readIds.has(n.id);
+                    const isRead = readIds.has(n.id) || n.read;
                     return (
                       <div key={n.id} onClick={() => markRead(n.id)} className={`flex cursor-pointer gap-3 border-b border-gray-100 px-4 py-3 transition-colors last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900 ${isRead ? 'opacity-60' : ''}`}>
-                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">{ICONS[n.type]}</div>
+                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">{ICONS[n.type] || <Bell size={14} className="text-gray-400" />}</div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
                             <p className="truncate text-xs font-semibold text-gray-700 dark:text-gray-300">{n.title}</p>
                             {!isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500"></span>}
                           </div>
                           <p className="mt-0.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{n.body}</p>
-                          <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">{n.time}</p>
+                          <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">{formatDate(n.createdAt)}</p>
                         </div>
                       </div>
                     );
