@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { purchaseApi, CreatePurchasePayload, CreateSupplierPayload } from '@/lib/api';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
+import PurchaseViewModal from './components/PurchaseViewModal';
 
 interface Supplier { id: string; name: string; company?: string; }
 interface Purchase {
@@ -235,6 +237,8 @@ export default function PurchasePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab]     = useState('All');
   const [showModal, setShowModal]     = useState(false);
+const [viewPurchaseId, setViewPurchaseId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchPurchases = useCallback(async () => {
     setLoading(true); setFetchError('');
@@ -261,12 +265,20 @@ export default function PurchasePage() {
   const totalAll     = purchases.reduce((s, p) => s + p.total, 0);
   const totalPending = purchases.filter((p) => p.status === 'PENDING' || p.status === 'PARTIAL').reduce((s, p) => s + p.total, 0);
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this purchase order?')) return;
+const handleDelete = async (id: string) => {
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await purchaseApi.delete(id);
-      setPurchases((prev) => prev.filter((p) => p.id !== id));
-    } catch { alert('Failed to delete purchase order.'); }
+      await purchaseApi.delete(deleteConfirmId);
+      setPurchases((prev) => prev.filter((p) => p.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete purchase order.');
+      setDeleteConfirmId(null);
+    }
   };
 
   const handleExport = () => {
@@ -293,8 +305,8 @@ export default function PurchasePage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Purchase</h1>
-          <p className="text-sm text-gray-500">Manage purchase orders and suppliers</p>
+          <h1 className="text-xl font-bold text-foreground">Purchase</h1>
+          <p className="text-sm text-muted-foreground">Manage purchase orders and suppliers</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
@@ -397,7 +409,8 @@ export default function PurchasePage() {
                       </td>
                       <td className="py-3">
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button variant="ghost" size="icon" className="h-8 w-8"
+                            onClick={() => setViewPurchaseId(purchase.id)}>
                             <Eye size={14} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive"
@@ -418,6 +431,17 @@ export default function PurchasePage() {
       {showModal && (
         <NewPurchaseModal onClose={() => setShowModal(false)} onSaved={fetchPurchases} />
       )}
+{viewPurchaseId && (
+        <PurchaseViewModal purchaseId={viewPurchaseId} onClose={() => setViewPurchaseId(null)} />
+      )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Purchase Order"
+        message="Are you sure you want to delete this purchase order? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Search, Download, Edit, Trash2, Loader2, Receipt, X } from 'lucide-react';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -157,6 +158,7 @@ export default function ExpensesPage() {
   const [selectedCat, setSelectedCat]   = useState('All');
   const [showModal, setShowModal]       = useState(false);
   const [selected, setSelected]         = useState<Expense | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchExpenses = useCallback(async () => {
     setLoading(true);
@@ -190,11 +192,19 @@ export default function ExpensesPage() {
   const handleEdit = (e: Expense) => { setSelected(e); setShowModal(true); };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this expense?')) return;
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await expenseApi.delete(id);
-      setExpenses((prev) => prev.filter((e) => e.id !== id));
-    } catch { alert('Failed to delete expense.'); }
+      await expenseApi.delete(deleteConfirmId);
+      setExpenses((prev) => prev.filter((e) => e.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete expense.');
+      setDeleteConfirmId(null);
+    }
   };
 
   const handleExport = () => {
@@ -222,8 +232,8 @@ export default function ExpensesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Expenses</h1>
-          <p className="text-sm text-gray-500">Track business expenses</p>
+          <h1 className="text-xl font-bold text-foreground">Expenses</h1>
+          <p className="text-sm text-muted-foreground">Track business expenses</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
@@ -348,6 +358,14 @@ export default function ExpensesPage() {
           onSaved={fetchExpenses}
         />
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Expense"
+        message="Are you sure you want to delete this expense? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

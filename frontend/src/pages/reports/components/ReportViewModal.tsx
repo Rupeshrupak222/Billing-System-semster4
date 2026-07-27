@@ -124,9 +124,9 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
   const renderSummaryCards = (items: { label: string; value: string | number; color?: string }[]) => (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
       {items.map((item) => (
-        <div key={item.label} className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm">
-          <p className="text-xs text-gray-400 mb-1">{item.label}</p>
-          <p className={`text-lg font-bold ${item.color || 'text-gray-900'}`}>
+        <div key={item.label} className="rounded-lg border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm">
+          <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{item.label}</p>
+          <p className={`text-lg font-bold ${item.color || 'text-gray-900 dark:text-gray-100'}`}>
             {typeof item.value === 'number' ? formatCurrency(item.value) : item.value}
           </p>
         </div>
@@ -135,28 +135,28 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
   );
 
   const renderTable = (columns: string[], rows: any[], renderRow: (row: any, i: number) => any[]) => (
-    <div className="overflow-x-auto rounded-lg border border-gray-100">
+    <div className="overflow-x-auto rounded-lg border border-gray-100 dark:border-gray-700">
       <table className="w-full text-sm">
-        <thead className="bg-gray-50">
+        <thead className="bg-gray-50 dark:bg-gray-800/50">
           <tr>
             {columns.map((col) => (
-              <th key={col} className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th key={col} className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 {col}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
           {rows.map((row, i) => (
-            <tr key={i} className="hover:bg-gray-50 transition-colors">
+            <tr key={i} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
               {renderRow(row, i).map((cell, j) => (
-                <td key={j} className="px-4 py-2.5 text-gray-700">{cell}</td>
+                <td key={j} className="px-4 py-2.5 text-gray-700 dark:text-gray-300">{cell}</td>
               ))}
             </tr>
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-400">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-gray-400 dark:text-gray-500">
                 No data found
               </td>
             </tr>
@@ -170,15 +170,15 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
     if (loading) {
       return (
         <div className="flex items-center justify-center py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-200 dark:border-violet-900/40 border-t-violet-600" />
         </div>
       );
     }
 
     if (error) {
       return (
-        <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-6 text-center">
-          <p className="text-sm text-red-600">{error}</p>
+          <div className="rounded-lg border border-red-100 dark:border-red-900/50 bg-red-50 dark:bg-red-900/20 px-4 py-6 text-center">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={fetchReportData}>
             Retry
           </Button>
@@ -188,7 +188,7 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
 
     if (!data) {
       return (
-        <div className="py-8 text-center text-sm text-gray-400">
+        <div className="py-8 text-center text-sm text-gray-400 dark:text-gray-500">
           No data available
         </div>
       );
@@ -296,23 +296,23 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
               { label: 'Net Profit', value: data.netProfit || 0, color: (data.netProfit || 0) >= 0 ? 'text-green-600' : 'text-red-600' },
               { label: 'Profit Margin', value: `${data.profitMargin || 0}%` },
             ])}
-            <div className="rounded-lg border border-gray-100 p-4">
+          <div className="rounded-lg border border-gray-100 dark:border-gray-700 p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Revenue</span>
+                <span className="text-sm text-gray-600 dark:text-gray-400">Revenue</span>
                 <span className="text-sm font-semibold text-green-600">{formatCurrency(data.revenue || 0)}</span>
               </div>
               <div className="h-2 rounded-full bg-gray-100 mb-4">
                 <div className="h-2 rounded-full bg-green-500" style={{ width: '100%' }} />
               </div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">Expenses</span>
+                <span className="text-sm text-gray-600 dark:text-gray-400">Expenses</span>
                 <span className="text-sm font-semibold text-red-600">{formatCurrency(data.expenses || 0)}</span>
               </div>
               <div className="h-2 rounded-full bg-gray-100 mb-4">
                 <div className="h-2 rounded-full bg-red-500" style={{ width: `${data.revenue > 0 ? ((data.expenses || 0) / data.revenue) * 100 : 0}%` }} />
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                <span className="text-sm font-semibold text-gray-800">Net Profit</span>
+              <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-700">
+                <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">Net Profit</span>
                 <span className={`text-sm font-bold ${(data.netProfit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   {formatCurrency(data.netProfit || 0)}
                 </span>
@@ -325,24 +325,24 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
       case 'balance-sheet':
         return (
           <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">Assets</h3>
+              <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">Assets</h3>
             {renderSummaryCards([
               { label: 'Customer Outstanding', value: data.assets?.customerOutstanding || 0 },
               { label: 'Stock Value (Cost)', value: data.assets?.stockValue || 0 },
               { label: 'Stock Value (Selling)', value: data.assets?.stockSellingValue || 0 },
               { label: 'Total Assets', value: data.assets?.totalAssets || 0, color: 'text-green-600' },
             ])}
-            <h3 className="text-sm font-semibold text-gray-800 mb-3 mt-6">Liabilities</h3>
+              <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3 mt-6">Liabilities</h3>
             {renderSummaryCards([
               { label: 'Supplier Outstanding', value: data.liabilities?.supplierOutstanding || 0 },
               { label: 'Total Liabilities', value: data.liabilities?.totalLiabilities || 0, color: 'text-red-600' },
               { label: 'Equity', value: data.equity || 0, color: 'text-violet-600' },
             ])}
-            <div className="mt-6 rounded-lg border border-gray-100 p-4 bg-gray-50">
+            <div className="mt-6 rounded-lg border border-gray-100 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/50">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-gray-800">Balance Sheet Equation</span>
+                <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">Balance Sheet Equation</span>
               </div>
-              <div className="mt-2 text-center text-sm text-gray-600">
+              <div className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
                 <span className="font-medium">Assets</span> ({formatCurrency(data.assets?.totalAssets || 0)}) 
                 {' = '}
                 <span className="font-medium">Liabilities</span> ({formatCurrency(data.liabilities?.totalLiabilities || 0)}) 
@@ -366,7 +366,7 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
               ['Customer', 'Company', 'Phone', 'Invoices', 'Payments', 'Total Invoiced', 'Total Paid', 'Outstanding'],
               Array.isArray(data) ? data : [],
               (c: any) => [
-                <span className="font-medium text-gray-900">{c.name}</span>,
+                <span className="font-medium text-gray-900 dark:text-gray-100">{c.name}</span>,
                 c.company || '-',
                 c.phone || '-',
                 c._count?.invoices || 0,
@@ -383,7 +383,7 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
 
       default:
         return (
-          <div className="py-8 text-center text-sm text-gray-400">
+          <div className="py-8 text-center text-sm text-gray-400 dark:text-gray-500">
             Report view not available for this type
           </div>
         );
@@ -393,14 +393,14 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
-      <div className="relative z-10 mx-auto w-full max-w-4xl max-h-[85vh] overflow-y-auto rounded-2xl border border-gray-100 bg-white shadow-2xl">
+      <div className="relative z-10 mx-auto w-full max-w-4xl max-h-[85vh] overflow-y-auto rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4 rounded-t-2xl">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-900 px-6 py-4 rounded-t-2xl">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{reportName}</h2>
-            <p className="text-xs text-gray-400">Real-time data from database</p>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{reportName}</h2>
+            <p className="text-xs text-gray-400 dark:text-gray-500">Real-time data from database</p>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -414,7 +414,7 @@ export default function ReportViewModal({ open, onOpenChange, reportName, report
             </Button>
             <button
               onClick={() => onOpenChange(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-400 hover:border-gray-300 hover:text-gray-600 transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 text-gray-400 dark:text-gray-500 hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             >
               <X size={16} />
             </button>

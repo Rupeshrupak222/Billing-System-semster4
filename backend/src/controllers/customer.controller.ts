@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
+import { NotificationController } from './notification.controller';
 
 export class CustomerController {
   async getAll(req: AuthRequest, res: Response, next: NextFunction) {
@@ -80,6 +81,16 @@ export class CustomerController {
         },
       });
 
+      // Notify admin about new customer
+      NotificationController.create({
+        companyId: req.user!.companyId,
+        targetRole: 'ADMIN',
+        type: 'customer',
+        title: 'New Customer Added',
+        body: `${customer.name} has been added as a new customer`,
+        metadata: { customerId: customer.id, customerName: customer.name },
+      }).catch(() => {});
+
       res.status(201).json({ success: true, data: customer });
     } catch (error) {
       next(error);
@@ -109,7 +120,7 @@ export class CustomerController {
     }
   }
 
-  async delete(req: AuthRequest, res: Response, next: NextFunction) {
+async delete(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
 
@@ -121,9 +132,31 @@ export class CustomerController {
         throw new AppError('Customer not found', 404);
       }
 
-      await prisma.customer.delete({ where: { id } });
+      // Delete related records first to avoid foreign key constraint violations
+      await prisma.$transaction(async (tx) => {
+        // Find all invoices for this customer
+        const invoices = await tx.invoice.findMany({
+          where: { customerId: id },
+          select: { id: true },
+        });
+        const invoiceIds = invoices.map((inv) => inv.id);
 
-      res.json({ success: true, message: 'Customer deleted' });
+        // Delete invoice items for those invoices
+        if (invoiceIds.length > 0) {
+          await tx.invoiceItem.deleteMany({ where: { invoiceId: { in: invoiceIds } } });
+        }
+
+        // Delete invoices
+        await tx.invoice.deleteMany({ where: { customerId: id } });
+
+        // Delete payments
+        await tx.payment.deleteMany({ where: { customerId: id } });
+
+        // Finally delete the customer
+        await tx.customer.delete({ where: { id } });
+      });
+
+      res.json({ success: true, message: 'Customer deleted successfully' });
     } catch (error) {
       next(error);
     }

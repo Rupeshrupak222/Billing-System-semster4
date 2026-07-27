@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import prisma from '../config/database';
 import { AppError } from '../middleware/errorHandler';
+import { NotificationController } from './notification.controller';
 
 export class PaymentController {
   async getAll(req: AuthRequest, res: Response, next: NextFunction) {
@@ -98,6 +99,16 @@ export class PaymentController {
           });
         }
       }
+
+      // Create notification for admin about payment received
+      NotificationController.create({
+        companyId: req.user!.companyId,
+        targetRole: 'ADMIN',
+        type: 'payment',
+        title: 'Payment Received',
+        body: `Payment of ${Math.round(amount).toLocaleString()} received via ${method}`,
+        metadata: { paymentId: payment.id, amount, method, invoiceId, customerId },
+      }).catch(() => {});
 
       res.status(201).json({ success: true, data: payment });
     } catch (error) {

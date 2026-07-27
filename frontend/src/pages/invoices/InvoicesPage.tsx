@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Search, Download, FileText, Eye, Printer, Share2, Loader2, Trash2 } from 'lucide-react';
+import { ConfirmDeleteModal } from '@/components/ui/confirm-delete-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 // import { Card, CardContent } from '@/components/ui/card';
@@ -126,13 +127,21 @@ export default function InvoicesPage() {
     }
   };
 
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this invoice? This action cannot be undone.')) return;
+    setDeleteConfirmId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await invoiceApi.delete(id);
-      setInvoices((prev) => prev.filter((inv) => inv.id !== id));
-    } catch {
-      alert('Failed to delete invoice.');
+      await invoiceApi.delete(deleteConfirmId);
+      setInvoices((prev) => prev.filter((inv) => inv.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Failed to delete invoice.');
+      setDeleteConfirmId(null);
     }
   };
 
@@ -331,6 +340,14 @@ export default function InvoicesPage() {
           onClose={() => setViewInvoice(null)}
         />
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteConfirmId}
+        title="Delete Invoice"
+        message="Are you sure you want to delete this invoice? This action cannot be undone."
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteConfirmId(null)}
+      />
     </div>
   );
 }

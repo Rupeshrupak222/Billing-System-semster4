@@ -16,11 +16,11 @@ const monthlySales = [
 ];
 
 const expenseBreakdown = [
-  { name: 'Salary',    value: 180000, color: '#7c3aed' },
-  { name: 'Rent',      value: 25000,  color: '#a78bfa' },
-  { name: 'Marketing', value: 15000,  color: '#c4b5fd' },
-  { name: 'Utilities', value: 11000,  color: '#ddd6fe' },
-  { name: 'Others',    value: 20000,  color: '#ede9fe' },
+  { name: 'Salary',    value: 180000, color: '#f97316' },
+  { name: 'Rent',      value: 25000,  color: '#fb923c' },
+  { name: 'Marketing', value: 15000,  color: '#fdba74' },
+  { name: 'Utilities', value: 11000,  color: '#fed7aa' },
+  { name: 'Others',    value: 20000,  color: '#ffedd5' },
 ];
 
 const reports = [
@@ -81,10 +81,10 @@ export default function ReportsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Reports</h1>
-          <p className="text-sm text-gray-500">Business analytics and reports</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Reports</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Business analytics and reports</p>
         </div>
-        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-violet-400 hover:text-violet-600" onClick={handleExportAll}>
+        <Button variant="outline" className="h-9 border-gray-200 text-gray-600 text-sm hover:border-orange-400 hover:text-orange-600" onClick={handleExportAll}>
           <Download size={14} className="mr-1.5" /> Export All
         </Button>
       </div>
@@ -92,10 +92,10 @@ export default function ReportsPage() {
       {/* Stat Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((s) => (
-          <Card key={s.label} className="border-gray-100 bg-white shadow-sm">
+          <Card key={s.label} className="border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
             <CardContent className="p-4">
-              <p className="text-xs text-gray-400 mb-1">{s.label}</p>
-              <p className="text-xl font-bold text-gray-900">{s.value}</p>
+              <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">{s.label}</p>
+              <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{s.value}</p>
               <p className={'text-[11px] mt-1 ' + s.subCls}>{s.sub}</p>
             </CardContent>
           </Card>
@@ -104,9 +104,9 @@ export default function ReportsPage() {
 
       {/* Charts */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-gray-100 bg-white shadow-sm">
-          <CardHeader className="border-b border-gray-100 px-5 py-4">
-            <CardTitle className="text-sm font-semibold text-gray-800">Monthly Sales</CardTitle>
+        <Card className="border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+          <CardHeader className="border-b border-gray-100 dark:border-gray-700 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">Monthly Sales</CardTitle>
           </CardHeader>
           <CardContent className="p-5">
             <div className="h-[220px]">
@@ -116,16 +116,16 @@ export default function ReportsPage() {
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                   <YAxis tickFormatter={(v) => `\u20B9${(v / 100000).toFixed(0)}L`} tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                  <Bar dataKey="sales" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="sales" fill="#f97316" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-gray-100 bg-white shadow-sm">
-          <CardHeader className="border-b border-gray-100 px-5 py-4">
-            <CardTitle className="text-sm font-semibold text-gray-800">Expense Breakdown</CardTitle>
+        <Card className="border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+          <CardHeader className="border-b border-gray-100 dark:border-gray-700 px-5 py-4">
+            <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">Expense Breakdown</CardTitle>
           </CardHeader>
           <CardContent className="p-5">
             <div className="flex h-[220px] items-center">
@@ -141,7 +141,7 @@ export default function ReportsPage() {
                 {expenseBreakdown.map((item) => (
                   <div key={item.name} className="flex items-center gap-2">
                     <div className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
-                    <span className="text-[12px] text-gray-600">{item.name}</span>
+                    <span className="text-[12px] text-gray-600 dark:text-gray-400">{item.name}</span>
                   </div>
                 ))}
               </div>
@@ -151,9 +151,9 @@ export default function ReportsPage() {
       </div>
 
       {/* Available Reports */}
-      <Card className="border-gray-100 bg-white shadow-sm">
-        <CardHeader className="border-b border-gray-100 px-5 py-4">
-          <CardTitle className="text-sm font-semibold text-gray-800">Available Reports</CardTitle>
+      <Card className="border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+        <CardHeader className="border-b border-gray-100 dark:border-gray-700 px-5 py-4">
+          <CardTitle className="text-sm font-semibold text-gray-800 dark:text-gray-100">Available Reports</CardTitle>
         </CardHeader>
         <CardContent className="p-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -161,14 +161,14 @@ export default function ReportsPage() {
               <div
                 key={report.name}
                 onClick={() => setSelectedReport({ name: report.name, type: report.type })}
-                className="flex items-center gap-3 rounded-xl border border-gray-100 p-4 cursor-pointer transition-all hover:border-violet-200 hover:bg-violet-50/40 hover:shadow-sm active:scale-[0.98]"
+                className="flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-700 p-4 cursor-pointer transition-all hover:border-orange-200 dark:hover:border-orange-500 hover:bg-orange-50/40 dark:hover:bg-orange-900/20 hover:shadow-sm active:scale-[0.98]"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 text-violet-600 flex-shrink-0">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 flex-shrink-0">
                   <report.icon size={16} />
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold text-gray-800">{report.name}</p>
-                  <p className="text-[11px] text-gray-400">{report.description}</p>
+                  <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100">{report.name}</p>
+                  <p className="text-[11px] text-gray-400 dark:text-gray-500">{report.description}</p>
                 </div>
               </div>
             ))}

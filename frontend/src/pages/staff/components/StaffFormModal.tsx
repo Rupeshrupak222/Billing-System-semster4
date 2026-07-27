@@ -22,8 +22,8 @@ interface StaffFormModalProps {
   onSaved: () => void;
 }
 
-const labelCls = 'text-xs font-medium text-gray-600';
-const inputCls = 'border-gray-200 bg-gray-50 focus-visible:ring-violet-400 focus-visible:border-violet-400';
+const labelCls = 'text-xs font-medium text-gray-600 dark:text-gray-400';
+const inputCls = 'border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 focus-visible:ring-orange-400 focus-visible:border-orange-400';
 
 export default function StaffFormModal({ onClose, onSaved }: StaffFormModalProps) {
   const [submitting, setSubmitting] = useState(false);
@@ -58,10 +58,10 @@ export default function StaffFormModal({ onClose, onSaved }: StaffFormModalProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg rounded-lg bg-background p-6 shadow-xl mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-lg bg-white dark:bg-gray-800 p-6 shadow-xl mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold">Add New Staff</h2>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Add New Staff</h2>
+          <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">
             <X size={20} />
           </button>
         </div>
@@ -95,7 +95,7 @@ export default function StaffFormModal({ onClose, onSaved }: StaffFormModalProps
               <Label className={labelCls}>Role</Label>
               <select
                 {...register('role')}
-                className="flex h-10 w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
+                className="flex h-10 w-full rounded-md border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 dark:text-gray-200 px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
               >
                 <option value="EMPLOYEE">Employee</option>
                 <option value="STAFF">Staff</option>
@@ -112,7 +112,7 @@ export default function StaffFormModal({ onClose, onSaved }: StaffFormModalProps
             <Button type="button" variant="outline" onClick={onClose} className="flex-1" disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" className="flex-1 bg-violet-600 hover:bg-violet-700" disabled={submitting}>
+            <Button type="submit" className="flex-1 bg-adyapan hover:bg-adyapan-600" disabled={submitting}>
               {submitting
                 ? <><Loader2 size={14} className="mr-2 animate-spin" />Saving...</>
                 : 'Add Staff'}

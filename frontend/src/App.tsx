@@ -12,6 +12,8 @@ import StaffLayout from '@/components/layout/StaffLayout';
 import AdminLoginPage  from '@/pages/auth/AdminLoginPage';
 import StaffLoginPage  from '@/pages/auth/StaffLoginPage';
 import RegisterPage    from '@/pages/auth/RegisterPage';
+import AdminRegisterPage from '@/pages/auth/AdminRegisterPage';
+import StaffRegisterPage from '@/pages/auth/StaffRegisterPage';
 
 // Admin pages
 import AdminDashboardPage  from '@/pages/dashboard/AdminDashboardPage';
@@ -46,7 +48,9 @@ function App() {
           {/* ── Public / Auth routes ─────────────────────────────── */}
           <Route path="/admin/login"  element={<AdminLoginPage />} />
           <Route path="/staff/login"  element={<StaffLoginPage />} />
-          <Route path="/register"     element={<RegisterPage />} />
+          <Route path="/admin/register" element={<AdminRegisterPage />} />
+          <Route path="/staff/register" element={<StaffRegisterPage />} />
+          <Route path="/register"     element={<AdminRegisterPage />} />
 
           {/* Legacy /login → staff login */}
           <Route path="/login" element={<Navigate to="/staff/login" replace />} />

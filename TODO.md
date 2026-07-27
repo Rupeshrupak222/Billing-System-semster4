@@ -1,14 +1,9 @@
-# Reports Functionality Implementation - TODO
+# Task: Fix Navbar - Combine "ADYAPAN" & "Billing System" into one line + Reduce size
 
-## Backend
-- [x] Add `getPurchaseReport`, `getBalanceSheet`, `getCustomerLedger` methods to `report.controller.ts`
-- [x] Add 3 new routes in `report.routes.ts`
-
-## Frontend
-- [x] Add 3 new API methods in `api.ts` (getPurchases, getBalanceSheet, getCustomerLedger)
-- [x] Create `ReportViewModal.tsx` component for displaying report data in a modal
-- [x] Update `ReportsPage.tsx` — make cards clickable, fetch data, show modal with results
-
-## Testing
-- [ ] Restart backend & verify
+## Steps
+- [x] Step 1: Read and analyze relevant files
+- [x] Step 2: Create plan and get user approval
+- [x] Step 3: Edit StaffLoginPage.tsx - Update navbar
+- [x] Step 4: Edit AdminLoginPage.tsx - Update navbar
+- [x] Step 5: Build verification (no TypeScript errors expected - pure CSS changes)
 

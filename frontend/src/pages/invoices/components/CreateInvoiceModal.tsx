@@ -118,7 +118,7 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
   const [customerId, setCustomerId]   = useState('');
   const [type, setType]               = useState('TAX_INVOICE');
   const [items, setItems]             = useState<LineItem[]>([newItem()]);
-  const [discount, setDiscount]       = useState(0);
+  const [discountPercent, setDiscountPercent] = useState(0);
   const [shipping, setShipping]       = useState(0);
   const [notes, setNotes]             = useState('');
   const [terms, setTerms]             = useState('');
@@ -157,9 +157,10 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
   };
 
   // live totals
-  const subtotal   = items.reduce((s, i) => s + i.quantity * i.price, 0);
-  const totalGst   = items.reduce((s, i) => s + (i.quantity * i.price * i.gstPercent) / 100, 0);
-  const grandTotal = Math.round(subtotal + totalGst - discount + shipping);
+  const subtotal         = items.reduce((s, i) => s + i.quantity * i.price, 0);
+  const totalGst         = items.reduce((s, i) => s + (i.quantity * i.price * i.gstPercent) / 100, 0);
+  const discountAmount   = (subtotal * discountPercent) / 100;
+  const grandTotal       = Math.round(subtotal + totalGst - discountAmount + shipping);
 
   const updateItem = (idx: number, field: keyof LineItem, value: string | number) =>
     setItems((prev) => prev.map((it, i) => i === idx ? { ...it, [field]: value } : it));
@@ -185,7 +186,7 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
 
     const payload: CreateInvoicePayload = {
       customerId, type, items,
-      discount: discount || undefined,
+      discount: discountAmount || undefined,
       shipping: shipping || undefined,
       notes:    notes    || undefined,
       terms:    terms    || undefined,
@@ -326,9 +327,13 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
                           <td className="px-2 py-1.5">
                             <Input
                               type="number" min={0} step="0.01"
-                              value={item.price}
-                              onChange={(e) => updateItem(idx, 'price', parseFloat(e.target.value) || 0)}
+                              value={item.price || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateItem(idx, 'price', val === '' ? 0 : parseFloat(val));
+                              }}
                               className="h-8 text-sm"
+                              placeholder="0"
                             />
                           </td>
                           <td className="px-2 py-1.5">
@@ -366,9 +371,9 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label>Discount (₹)</Label>
-                  <Input type="number" min={0} step="0.01" value={discount || ''} placeholder="0"
-                    onChange={(e) => setDiscount(parseFloat(e.target.value) || 0)} />
+                  <Label>Discount (%)</Label>
+                  <Input type="number" min={0} max={100} step="0.01" value={discountPercent || ''} placeholder="0"
+                    onChange={(e) => setDiscountPercent(parseFloat(e.target.value) || 0)} />
                 </div>
                 <div className="space-y-2">
                   <Label>Shipping (₹)</Label>
@@ -384,9 +389,9 @@ export default function CreateInvoiceModal({ onClose, onCreated }: Props) {
                 <div className="flex justify-between text-muted-foreground">
                   <span>GST</span><span className="tabular-nums">{formatCurrency(totalGst)}</span>
                 </div>
-                {discount > 0 && (
+                {discountPercent > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>Discount</span><span className="tabular-nums">- {formatCurrency(discount)}</span>
+                    <span>Discount ({discountPercent}%)</span><span className="tabular-nums">- {formatCurrency(discountAmount)}</span>
                   </div>
                 )}
                 {shipping > 0 && (

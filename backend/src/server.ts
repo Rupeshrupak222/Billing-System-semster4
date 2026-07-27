@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { errorHandler } from './middleware/errorHandler';
 import { authRoutes } from './routes/auth.routes';
+import { userRoutes } from './routes/user.routes';
 import { customerRoutes } from './routes/customer.routes';
 import { productRoutes } from './routes/product.routes';
 import { invoiceRoutes } from './routes/invoice.routes';
@@ -16,7 +17,7 @@ import { reportRoutes } from './routes/report.routes';
 import { settingsRoutes } from './routes/settings.routes';
 import { purchaseRoutes } from './routes/purchase.routes';
 import { studentRoutes } from './routes/student.routes';
-import { userRoutes } from './routes/user.routes';
+import { notificationRoutes } from './routes/notification.routes';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,7 +32,7 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
+  max: 1000, // Increased for development
   message: 'Too many requests from this IP, please try again later.',
 });
 app.use('/api/', limiter);
@@ -47,6 +48,7 @@ app.get('/api/health', (_, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/invoices', invoiceRoutes);
@@ -56,7 +58,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/purchases', purchaseRoutes);
 app.use('/api/students', studentRoutes);
-app.use('/api/users', userRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handler
 app.use(errorHandler);
